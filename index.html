@@ -18,6 +18,8 @@
   --accent:#36d17c;
   --accent2:#1fa463;
   --shadow:0 12px 35px #0004;
+  --ease-smooth:cubic-bezier(.22,1,.36,1);
+  --ease-spring:cubic-bezier(.34,1.36,.64,1);
 }
 body.light {
   --bg:#f2f5f8;
@@ -34,114 +36,349 @@ body.light {
 * {box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html {scroll-behavior:smooth}
 body {
-  margin:0;min-height:100vh;
+  margin:0;min-height:100vh;overflow-x:hidden;
   font-family:Tahoma,Arial,sans-serif;color:var(--text);
   background:
-    radial-gradient(circle at top right,#2c7cff1f,transparent 30%),
-    radial-gradient(circle at bottom left,#36d17c17,transparent 30%),
+    radial-gradient(circle at top right,#2c7cff22,transparent 34%),
+    radial-gradient(circle at bottom left,#36d17c1a,transparent 34%),
     linear-gradient(135deg,var(--bg),var(--bg2));
+  transition:background .45s var(--ease-smooth),color .35s var(--ease-smooth);
 }
 button,input {font:inherit}
 button {cursor:pointer;touch-action:manipulation}
-header {text-align:center;padding:30px 15px 20px}
+
+header {
+  text-align:center;padding:30px 15px 20px;
+  animation:headerFadeIn .75s var(--ease-smooth) both;
+}
+@keyframes headerFadeIn {
+  from{opacity:0;transform:translateY(-14px)}
+  to{opacity:1;transform:translateY(0)}
+}
 .header-box {max-width:1100px;margin:auto}
 .logo {
   width:62px;height:62px;margin:0 auto 12px;border-radius:18px;
   display:grid;place-items:center;font-size:30px;
   background:linear-gradient(135deg,var(--accent),#20a9ff);
+  box-shadow:0 10px 26px #36d17c28;
+  animation:logoFloat 3.6s ease-in-out infinite;
+  transition:transform .35s var(--ease-spring),box-shadow .35s var(--ease-smooth);
+}
+.logo:hover {
+  transform:scale(1.08) rotate(-8deg);
+  box-shadow:0 14px 32px #36d17c40;
+}
+@keyframes logoFloat {
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-5px)}
 }
 h1 {margin:0;font-size:clamp(28px,5vw,44px);font-weight:900}
 .subtitle {margin-top:8px;color:var(--muted);font-size:13px}
 main {width:min(1100px,calc(100% - 24px));margin:0 auto 45px}
+
 #themeToggle {
   position:fixed;top:calc(12px + env(safe-area-inset-top));left:12px;
   z-index:1000;width:44px;height:44px;border-radius:50%;
   border:1px solid var(--border);background:var(--card);
-  color:var(--text);font-size:20px;box-shadow:var(--shadow)
+  color:var(--text);font-size:20px;box-shadow:var(--shadow);
+  backdrop-filter:blur(10px);
+  transition:transform .35s var(--ease-spring),background .35s var(--ease-smooth),border-color .3s ease,box-shadow .3s ease;
 }
+#themeToggle:hover {transform:scale(1.08) rotate(15deg);border-color:var(--accent)}
+#themeToggle:active {transform:scale(.92)}
+#themeToggle.spin {animation:themeSpin .45s var(--ease-spring)}
+@keyframes themeSpin {
+  0%{transform:rotate(0) scale(1)}
+  50%{transform:rotate(180deg) scale(1.15)}
+  100%{transform:rotate(360deg) scale(1)}
+}
+
 .search-wrap {position:sticky;top:8px;z-index:20;margin:4px auto 20px}
 .search {
   width:100%;height:50px;padding:0 16px;border-radius:15px;
   border:1px solid var(--border);outline:none;background:var(--card);
-  color:var(--text);font-size:14px;box-shadow:var(--shadow)
+  color:var(--text);font-size:14px;box-shadow:var(--shadow);
+  backdrop-filter:blur(12px);
+  transition:border-color .28s var(--ease-smooth),box-shadow .28s var(--ease-smooth),transform .28s var(--ease-smooth);
 }
+.search:focus {
+  border-color:var(--accent);
+  box-shadow:0 12px 30px #36d17c1f,0 0 0 3px #36d17c20;
+  transform:translateY(-1px);
+}
+
 .section {
   margin-bottom:18px;padding:15px;border:1px solid var(--border);
-  border-radius:18px;background:var(--card);box-shadow:var(--shadow)
+  border-radius:18px;background:var(--card);box-shadow:var(--shadow);
+  backdrop-filter:blur(10px);
+  transition:background .35s var(--ease-smooth),border-color .3s ease,transform .3s var(--ease-smooth);
 }
 .section-title {font-size:17px;font-weight:900;margin:0 0 13px}
+
 .birthday-header {
   width:100%;min-height:40px;display:flex;align-items:center;
   justify-content:space-between;background:none;color:var(--text);
-  border:0;text-align:right;font-size:15px;font-weight:900
+  border:0;text-align:right;font-size:15px;font-weight:900;
+  transition:opacity .25s ease;
 }
-.birthday-list {display:none;margin-top:10px}
-.birthday-section.open .birthday-list {display:block}
+.birthday-header:hover {opacity:.88}
+#birthdayArrow {
+  display:inline-block;
+  transition:transform .35s var(--ease-spring);
+}
+.birthday-section.open #birthdayArrow {transform:rotate(180deg)}
+
+/* آکاردئون نرم تولدها با CSS Grid */
+.birthday-list {
+  display:grid;
+  grid-template-rows:0fr;
+  opacity:0;
+  margin-top:0;
+  transition:grid-template-rows .42s var(--ease-smooth),opacity .32s var(--ease-smooth),margin-top .35s var(--ease-smooth);
+}
+.birthday-section.open .birthday-list {
+  grid-template-rows:1fr;
+  opacity:1;
+  margin-top:10px;
+}
+.birthday-list-inner {
+  overflow:hidden;
+  min-height:0;
+}
+
 .birthday-row {
   display:flex;align-items:center;gap:9px;padding:11px;margin-top:7px;
   border-radius:12px;background:var(--card2);border:1px solid var(--border);
-  cursor:pointer;min-width:0
+  cursor:pointer;min-width:0;
+  transition:transform .28s var(--ease-spring),border-color .25s ease,background .25s ease,box-shadow .25s ease;
 }
-.birthday-row.expanded {border-color:var(--accent)}
+.birthday-row:first-child {margin-top:0}
+.birthday-row:hover {
+  transform:translateY(-2px);
+  border-color:#36d17c66;
+  box-shadow:0 6px 18px #0002;
+}
+.birthday-row:active {transform:scale(.99)}
+.birthday-row.expanded {
+  border-color:var(--accent);
+  background:linear-gradient(135deg,var(--card2),#36d17c10);
+}
 .birthday-rank {
   min-width:29px;height:29px;border-radius:9px;display:grid;
-  place-items:center;color:var(--accent);background:#36d17c20;font-weight:900
+  place-items:center;color:var(--accent);background:#36d17c20;font-weight:900;
+  transition:transform .3s var(--ease-spring),background .25s ease;
 }
+.birthday-row:hover .birthday-rank {transform:scale(1.08);background:#36d17c30}
 .birthday-name {flex:1;font-size:13px;font-weight:800;min-width:0}
 .birthday-countdown {
   max-width:58%;font-size:11px;color:var(--muted);
   text-align:left;line-height:1.9
 }
-.birthday-extra {display:block;color:var(--accent);font-size:10px;margin-top:3px}
+.birthday-extra {
+  display:block;color:var(--accent);font-size:10px;margin-top:3px;
+  animation:softReveal .28s var(--ease-smooth) both;
+}
+@keyframes softReveal {
+  from{opacity:0;transform:translateY(-4px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
 .action-button {
+  position:relative;overflow:hidden;isolation:isolate;
   width:100%;min-height:68px;padding:12px 14px;border-radius:16px;
   border:1px solid #36d17c40;
   background:linear-gradient(135deg,#36d17c20,#1fa9ff12);
   color:var(--text);display:flex;align-items:center;gap:12px;
-  text-align:right;box-shadow:var(--shadow);margin-bottom:12px
+  text-align:right;box-shadow:var(--shadow);margin-bottom:12px;
+  transition:transform .32s var(--ease-spring),box-shadow .3s var(--ease-smooth),border-color .3s ease;
 }
+.action-button::before {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(110deg,transparent 20%,#ffffff22 45%,transparent 70%);
+  transform:translateX(120%);
+  transition:transform .7s var(--ease-smooth);
+}
+.action-button:hover {
+  transform:translateY(-3px);
+  border-color:#36d17c99;
+  box-shadow:0 14px 30px #36d17c22,var(--shadow);
+}
+.action-button:hover::before {transform:translateX(-120%)}
+.action-button:active {transform:scale(.985)}
 .action-icon {
   flex-shrink:0;width:44px;height:44px;border-radius:13px;
-  display:grid;place-items:center;background:#36d17c22;font-size:23px
+  display:grid;place-items:center;background:#36d17c22;font-size:23px;
+  transition:transform .4s var(--ease-spring),background .3s ease;
+}
+.action-button:hover .action-icon {
+  transform:scale(1.1) rotate(-10deg);
+  background:#36d17c33;
 }
 .action-title {font-weight:900;font-size:14px}
 .action-desc {display:block;margin-top:5px;color:var(--muted);font-size:11px;line-height:1.7}
-.action-arrow {margin-right:auto;font-size:21px;color:var(--accent)}
+.action-arrow {
+  margin-right:auto;font-size:21px;color:var(--accent);
+  transition:transform .32s var(--ease-spring);
+}
+.action-button:hover .action-arrow {transform:translateX(-5px)}
+
 .random-result {
   display:none;text-align:center;padding:14px;border-radius:13px;
   background:#36d17c15;border:1px solid #36d17c35
 }
-.random-result.show {display:block;animation:appear .25s ease}
-.random-result-name {font-weight:900;font-size:18px}
+.random-result.show {
+  display:block;
+  animation:randomPop .38s var(--ease-spring) both;
+}
+.random-result.rolling {
+  border-color:#20a9ff66;
+  background:#20a9ff14;
+}
+@keyframes randomPop {
+  0%{opacity:0;transform:translateY(10px) scale(.96)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+.random-result-name {font-weight:900;font-size:18px;transition:transform .2s ease}
 .random-result-age {margin-top:6px;color:var(--muted);font-size:13px}
 .random-countdown {margin-top:10px;color:var(--accent);font-size:12px;font-weight:900}
-@keyframes appear {from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+@keyframes appear {
+  from{opacity:0;transform:translateY(8px) scale(.985)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+
 #peopleGrid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .person-card {
   overflow:hidden;border:1px solid var(--border);border-radius:17px;
-  background:var(--card);box-shadow:var(--shadow);cursor:pointer;min-width:0
+  background:var(--card);box-shadow:var(--shadow);cursor:pointer;min-width:0;
+  animation:cardEnter .5s var(--ease-smooth) both;
+  animation-delay:min(calc(var(--card-index,0) * 45ms),450ms);
+  transition:transform .34s var(--ease-spring),box-shadow .32s var(--ease-smooth),border-color .28s ease;
 }
-.person-image {display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#111}
-.person-info {padding:11px}
+@keyframes cardEnter {
+  from{opacity:0;transform:translateY(16px) scale(.97)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+.person-card:hover {
+  transform:translateY(-6px);
+  border-color:#36d17c75;
+  box-shadow:0 18px 36px #0005,0 0 0 1px #36d17c25;
+}
+.person-card:active {transform:translateY(-2px) scale(.985)}
+.person-image {
+  display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#111;
+  transition:transform .48s var(--ease-smooth),filter .35s ease;
+}
+.person-card:hover .person-image {transform:scale(1.06)}
+.person-info {padding:11px;position:relative;background:var(--card)}
 .person-name {margin:0 0 7px;font-size:14px;font-weight:900;line-height:1.8}
 .person-position {color:var(--muted);font-size:11px;line-height:1.9}
-.empty {grid-column:1/-1;text-align:center;padding:30px;color:var(--muted)}
-#gamePage {display:none}
-#gamePage.active {display:block}
+.empty {
+  grid-column:1/-1;text-align:center;padding:30px;color:var(--muted);
+  animation:appear .3s var(--ease-smooth) both;
+}
+
+#homePage {
+  opacity:1;transform:translateY(0) scale(1);
+  transition:opacity .32s var(--ease-smooth),transform .38s var(--ease-smooth);
+}
 #homePage.hidden {display:none}
+#homePage.entering {animation:pageSoftIn .55s var(--ease-smooth) both}
+
+#gamePage {display:none;opacity:0;transform:translateY(22px)}
+#gamePage.active {display:block;opacity:1;transform:translateY(0)}
+#gamePage.entering {animation:gamePageEnter .72s var(--ease-smooth) both}
+
+@keyframes pageSoftIn {
+  from{opacity:0;transform:translateY(16px) scale(.99)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes gamePageEnter {
+  0% {opacity:0;transform:translateY(28px) scale(.985);filter:blur(4px)}
+  65% {opacity:1;filter:blur(0)}
+  100% {opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+
+#openGame .action-icon {animation:ballFloat 2.8s ease-in-out infinite}
+@keyframes ballFloat {
+  0%,100%{transform:translateY(0);box-shadow:0 0 0 0 #36d17c00}
+  50%{transform:translateY(-3px);box-shadow:0 0 0 7px #36d17c14}
+}
+
+.game-pitch-wrapper {transition:box-shadow .5s ease,transform .5s var(--ease-smooth)}
+#gamePage.entering .game-pitch-wrapper {
+  animation:pitchReveal .85s .12s var(--ease-smooth) both;
+}
+@keyframes pitchReveal {
+  from{opacity:0;transform:scale(.94) translateY(16px);box-shadow:0 0 0 #36d17c00}
+  to{opacity:1;transform:scale(1) translateY(0);box-shadow:0 0 35px #36d17c22}
+}
+
+.game-player {
+  position:absolute;transform:translate(-50%,-50%);width:65px;
+  display:flex;flex-direction:column;align-items:center;z-index:5;cursor:pointer;
+  animation:playerEnter .52s var(--ease-spring) both;
+  animation-delay:calc(var(--player-index,0) * 60ms);
+  transition:left .55s var(--ease-spring),top .55s var(--ease-spring),transform .25s var(--ease-spring);
+}
+@keyframes playerEnter {
+  from{opacity:0;transform:translate(-50%,-35%) scale(.62)}
+  to{opacity:1;transform:translate(-50%,-50%) scale(1)}
+}
+.game-player img {
+  width:clamp(27px,7vw,43px);height:clamp(27px,7vw,43px);
+  object-fit:cover;border-radius:50%;border:2px solid white;
+  box-shadow:0 4px 12px #0007;background:#222;
+  transition:transform .28s var(--ease-spring),box-shadow .28s ease;
+}
+.game-player:hover img {
+  transform:scale(1.14);
+  box-shadow:0 0 0 3px #36d17c75,0 6px 18px #0009;
+}
+.game-player:active img {transform:scale(.96)}
+
+.bench-player {
+  transition:background .25s ease,border-color .25s ease,transform .28s var(--ease-spring),box-shadow .25s ease;
+}
+.bench-player:hover {
+  transform:translateY(-2px);
+  background:#36d17c14;
+  box-shadow:0 6px 14px #0002;
+}
+.bench-player:active {transform:scale(.98)}
+
+@media(prefers-reduced-motion:reduce) {
+  #gamePage.entering,#homePage.entering,.game-player,#gamePage.entering .game-pitch-wrapper,
+  #openGame .action-icon,.logo,.person-card,.birthday-extra,.random-result.show,#themeToggle.spin,header {animation:none!important}
+  #openGame,.game-player img,.bench-player,.birthday-list,.person-card,.person-image,#themeToggle,.search,.birthday-row {transition:none!important}
+}
+
 .page-header {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
 .page-title {font-size:clamp(22px,5vw,30px);font-weight:900;margin:0}
 .back-button,.small-button {
   border:1px solid var(--border);border-radius:11px;padding:10px 12px;
   min-height:42px;background:var(--card);color:var(--text);
-  font-size:12px;font-weight:800
+  font-size:12px;font-weight:800;
+  transition:transform .25s var(--ease-spring),border-color .25s ease,background .25s ease;
 }
+.back-button:hover,.small-button:hover {transform:translateY(-2px);border-color:var(--accent)}
+.back-button:active,.small-button:active {transform:scale(.96)}
+
 .game-description {color:var(--muted);font-size:12px;line-height:2;margin-bottom:13px}
 .balanced-button {
   width:100%;padding:13px;min-height:45px;margin-bottom:14px;
   border-radius:12px;border:1px solid #36d17c55;
-  background:#36d17c1a;color:var(--text);font-weight:900
+  background:#36d17c1a;color:var(--text);font-weight:900;
+  transition:transform .28s var(--ease-spring),background .25s ease,border-color .25s ease,box-shadow .25s ease;
 }
+.balanced-button:hover {
+  transform:translateY(-2px);
+  background:#36d17c28;
+  border-color:var(--accent);
+  box-shadow:0 8px 20px #36d17c1c;
+}
+.balanced-button:active {transform:scale(.985)}
+
 .game-pitch-wrapper {
   max-width:660px;margin:auto;padding:6px;border-radius:16px;
   background:linear-gradient(145deg,#151f2d,#0c1623)
@@ -169,15 +406,7 @@ main {width:min(1100px,calc(100% - 24px));margin:0 auto 45px}
 .goal {position:absolute;left:39%;width:22%;height:3%;border:2px solid white}
 .goal.top {top:-3px;border-top:0}
 .goal.bottom {bottom:-3px;border-bottom:0}
-.game-player {
-  position:absolute;transform:translate(-50%,-50%);width:65px;
-  display:flex;flex-direction:column;align-items:center;z-index:5;cursor:pointer
-}
-.game-player img {
-  width:clamp(27px,7vw,43px);height:clamp(27px,7vw,43px);
-  object-fit:cover;border-radius:50%;border:2px solid white;
-  box-shadow:0 4px 12px #0007;background:#222
-}
+
 .game-player-name {
   max-width:65px;margin-top:3px;padding:3px 4px;border-radius:5px;
   background:#000b;color:white;font-size:7px;font-weight:900;
@@ -194,36 +423,69 @@ main {width:min(1100px,calc(100% - 24px));margin:0 auto 45px}
   display:flex;align-items:center;gap:8px;cursor:pointer;padding:7px;
   border-radius:11px;border:1px solid transparent;min-height:56px;flex:1 1 180px
 }
-.bench-player.selected-substitute {border-color:var(--accent);background:#36d17c20}
+.bench-player.selected-substitute {
+  border-color:var(--accent);
+  background:#36d17c22;
+  box-shadow:0 0 0 2px #36d17c24;
+}
 .bench-player img {
   width:39px;height:39px;flex-shrink:0;border-radius:50%;
   object-fit:cover;border:2px solid var(--accent)
 }
 .bench-name {font-size:11px;font-weight:900}
 .bench-role {margin-top:4px;color:var(--muted);font-size:10px;line-height:1.6}
+
 .modal {
   position:fixed;inset:0;z-index:2000;display:none;align-items:center;
-  justify-content:center;padding:12px;background:#000b;backdrop-filter:blur(6px)
+  justify-content:center;padding:12px;background:#0000;backdrop-filter:blur(0px);
+  transition:background .3s var(--ease-smooth),backdrop-filter .3s var(--ease-smooth);
 }
-.modal.show {display:flex}
+.modal.show {
+  display:flex;
+  background:#000b;
+  backdrop-filter:blur(7px);
+}
 .modal-box {
   position:relative;width:min(620px,100%);max-height:92vh;overflow:auto;
   border-radius:21px;background:var(--card2);border:1px solid var(--border);
-  box-shadow:0 30px 80px #0006;animation:appear .2s ease
+  box-shadow:0 30px 80px #0006;
+  animation:modalEnter .36s var(--ease-spring) both;
+}
+@keyframes modalEnter {
+  from{opacity:0;transform:translateY(22px) scale(.95)}
+  to{opacity:1;transform:translateY(0) scale(1)}
 }
 .close-modal {
   position:absolute;top:10px;left:10px;z-index:2;width:40px;height:40px;
-  border:0;border-radius:50%;background:#0009;color:white;font-size:24px
+  border:0;border-radius:50%;background:#0009;color:white;font-size:24px;
+  transition:transform .28s var(--ease-spring),background .2s ease;
 }
+.close-modal:hover {transform:scale(1.08) rotate(90deg);background:#000c}
+.close-modal:active {transform:scale(.92)}
+
 .profile-image {width:100%;height:min(330px,65vw);object-fit:cover;display:block;background:#111}
 .profile-content {padding:17px}
 .profile-name {margin:0 0 14px;font-size:22px;font-weight:900}
 .profile-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.detail {padding:11px;border-radius:12px;background:#7f7f7f12;border:1px solid var(--border)}
+.detail {
+  padding:11px;border-radius:12px;background:#7f7f7f12;border:1px solid var(--border);
+  animation:detailFade .38s var(--ease-smooth) both;
+  animation-delay:calc(var(--detail-i,0) * 40ms);
+  transition:transform .25s var(--ease-spring),border-color .25s ease;
+}
+.detail:hover {transform:translateY(-2px);border-color:#36d17c50}
+@keyframes detailFade {
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
 .detail.full {grid-column:1/-1}
 .detail-label {display:block;margin-bottom:6px;color:var(--muted);font-size:10px}
 .detail-value {font-size:12px;font-weight:800;line-height:1.8}
-.birthday-timer {margin-top:12px;padding:12px;border-radius:13px;background:#36d17c14;border:1px solid var(--border)}
+.birthday-timer {
+  margin-top:12px;padding:12px;border-radius:13px;
+  background:#36d17c14;border:1px solid var(--border);
+  animation:detailFade .45s .15s var(--ease-smooth) both;
+}
 .timer-title {color:var(--muted);font-size:11px;margin-bottom:6px}
 .timer-value {font-size:12px;font-weight:900;line-height:2}
 footer {text-align:center;color:var(--muted);font-size:11px;padding:20px}
@@ -279,7 +541,9 @@ footer {text-align:center;color:var(--muted);font-size:11px;padding:20px}
         <span>🎂 نزدیک‌ترین تولدها</span>
         <span id="birthdayArrow">⌄</span>
       </button>
-      <div class="birthday-list" id="birthdayList"></div>
+      <div class="birthday-list" id="birthdayList">
+        <div class="birthday-list-inner" id="birthdayListInner"></div>
+      </div>
     </section>
 
     <section class="section">
@@ -431,6 +695,7 @@ const people = [
 ];
 
 const $ = id => document.getElementById(id);
+const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function normalize(value) {
   return String(value || "")
@@ -473,8 +738,8 @@ function renderPeople(query="") {
     normalize([p.name,p.school,p.grade,p.field,p.futsal,p.birth].join(" ")).includes(q)
   );
 
-  $("peopleGrid").innerHTML=results.length ? results.map(p=>`
-    <article class="person-card" data-person="${escapeHTML(p.name)}">
+  $("peopleGrid").innerHTML=results.length ? results.map((p,idx)=>`
+    <article class="person-card" style="--card-index:${idx}" data-person="${escapeHTML(p.name)}">
       ${imageHTML(p,"person-image")}
       <div class="person-info">
         <h3 class="person-name">${escapeHTML(p.name)}</h3>
@@ -577,7 +842,7 @@ function renderBirthdays() {
     ...birthdayInfo(person)
   })).sort((a,b)=>a.seconds-b.seconds);
 
-  $("birthdayList").innerHTML=sorted.map((item,i)=>{
+  $("birthdayListInner").innerHTML=sorted.map((item,i)=>{
     const open=expandedBirthdays.has(item.person.name);
     const dayText=item.days===0?"امروز تولدشه 🎉":`${item.days} روز باقی‌مانده`;
 
@@ -606,27 +871,27 @@ function showProfile(name) {
     <div class="profile-content">
       <h2 class="profile-name">${escapeHTML(p.name)}</h2>
       <div class="profile-grid">
-        <div class="detail">
+        <div class="detail" style="--detail-i:0">
           <span class="detail-label">🎂 سن</span>
           <span class="detail-value">${p.age} سال</span>
         </div>
-        <div class="detail">
+        <div class="detail" style="--detail-i:1">
           <span class="detail-label">📅 تاریخ تولد</span>
           <span class="detail-value">${escapeHTML(p.birth)}</span>
         </div>
-        <div class="detail">
+        <div class="detail" style="--detail-i:2">
           <span class="detail-label">🏫 مدرسه</span>
           <span class="detail-value">${escapeHTML(p.school)}</span>
         </div>
-        <div class="detail">
+        <div class="detail" style="--detail-i:3">
           <span class="detail-label">📚 پایه تحصیلی</span>
           <span class="detail-value">${escapeHTML(p.grade)}</span>
         </div>
-        <div class="detail">
+        <div class="detail" style="--detail-i:4">
           <span class="detail-label">🎓 رشته تحصیلی</span>
           <span class="detail-value">${escapeHTML(p.field)}</span>
         </div>
-        <div class="detail">
+        <div class="detail" style="--detail-i:5">
           <span class="detail-label">⚽ پست فوتسال</span>
           <span class="detail-value">${escapeHTML(p.futsal)}</span>
         </div>
@@ -649,50 +914,94 @@ function closeProfile() {
   document.body.style.overflow="";
 }
 
-/* بازیکن تصادفی: تایمر پنج ثانیه */
+/* بازیکن تصادفی: قرعه‌کشی نرم + تایمر پنج ثانیه */
 let randomTimeout=null;
 let randomInterval=null;
+let rollInterval=null;
 
 $("randomButton").addEventListener("click",()=>{
   if(!people.length)return;
 
-  const p=people[Math.floor(Math.random()*people.length)];
-
   clearTimeout(randomTimeout);
   clearInterval(randomInterval);
+  clearInterval(rollInterval);
 
-  let remaining=5;
+  const finalPerson=people[Math.floor(Math.random()*people.length)];
+  const resultBox=$("randomResult");
 
-  $("randomName").textContent=p.name;
-  $("randomAge").textContent=`${p.age} ساله`;
-  $("randomCountdown").textContent=`حذف نام در ${remaining} ثانیه`;
-  $("randomResult").classList.add("show");
+  resultBox.classList.remove("show");
+  void resultBox.offsetWidth;
+  resultBox.classList.add("show","rolling");
 
-  randomInterval=setInterval(()=>{
-    remaining--;
-    if(remaining>0) {
-      $("randomCountdown").textContent=`حذف نام در ${remaining} ثانیه`;
-    } else {
+  let ticks=0;
+  const totalTicks=prefersReducedMotion()?1:9;
+
+  function showPickedPerson(person) {
+    resultBox.classList.remove("rolling");
+    let remaining=5;
+
+    $("randomName").textContent=person.name;
+    $("randomAge").textContent=`${person.age} ساله`;
+    $("randomCountdown").textContent=`حذف نام در ${remaining} ثانیه`;
+
+    randomInterval=setInterval(()=>{
+      remaining--;
+      if(remaining>0) {
+        $("randomCountdown").textContent=`حذف نام در ${remaining} ثانیه`;
+      } else {
+        clearInterval(randomInterval);
+      }
+    },1000);
+
+    randomTimeout=setTimeout(()=>{
+      resultBox.classList.remove("show","rolling");
+      $("randomName").textContent="";
+      $("randomAge").textContent="";
+      $("randomCountdown").textContent="";
       clearInterval(randomInterval);
-    }
-  },1000);
+    },5000);
+  }
 
-  randomTimeout=setTimeout(()=>{
-    $("randomResult").classList.remove("show");
-    $("randomName").textContent="";
-    $("randomAge").textContent="";
-    $("randomCountdown").textContent="";
-    clearInterval(randomInterval);
-  },5000);
+  if(totalTicks<=1) {
+    showPickedPerson(finalPerson);
+    return;
+  }
+
+  $("randomCountdown").textContent="در حال انتخاب رفیق...";
+  rollInterval=setInterval(()=>{
+    ticks++;
+    if(ticks<totalTicks) {
+      const candidate=people[Math.floor(Math.random()*people.length)];
+      $("randomName").textContent=candidate.name;
+      $("randomAge").textContent=`${candidate.age} ساله`;
+    } else {
+      clearInterval(rollInterval);
+      showPickedPerson(finalPerson);
+    }
+  },65);
 });
 
 /* صفحه‌ها */
 function showPage(page) {
-  $("homePage").classList.toggle("hidden",page!=="home");
-  $("gamePage").classList.toggle("active",page==="game");
-  window.scrollTo({top:0,behavior:"smooth"});
+  const gamePage=$("gamePage");
+  const homePage=$("homePage");
 
-  if(page==="game")buildGameTeams();
+  homePage.classList.toggle("hidden",page!=="home");
+  gamePage.classList.toggle("active",page==="game");
+
+  if(page==="game") {
+    gamePage.classList.remove("entering");
+    void gamePage.offsetWidth;
+    gamePage.classList.add("entering");
+    buildGameTeams();
+  } else {
+    gamePage.classList.remove("entering");
+    homePage.classList.remove("entering");
+    void homePage.offsetWidth;
+    homePage.classList.add("entering");
+  }
+
+  window.scrollTo({top:0,behavior:"smooth"});
 }
 
 $("openGame").addEventListener("click",()=>showPage("game"));
@@ -759,11 +1068,12 @@ function renderPitch() {
     ...currentTeamB.map((p,i)=>({p,pos:positionsB[i],team:"تیم ۲"}))
   ];
 
-  lineup.forEach(({p,pos,team})=>{
+  lineup.forEach(({p,pos,team},index)=>{
     if(!p||!pos)return;
 
     const player=document.createElement("div");
     player.className="game-player";
+    player.style.setProperty("--player-index",index);
     player.dataset.gamePlayer=p.name;
     player.dataset.person=p.name;
     player.style.left=pos.x+"%";
@@ -890,8 +1200,11 @@ $("profileModal").addEventListener("click",event=>{
 /* روشن و تاریک */
 $("themeToggle").addEventListener("click",()=>{
   document.body.classList.toggle("light");
-  $("themeToggle").textContent=
-    document.body.classList.contains("light")?"🌙":"☀️";
+  const btn=$("themeToggle");
+  btn.textContent=document.body.classList.contains("light")?"🌙":"☀️";
+  btn.classList.remove("spin");
+  void btn.offsetWidth;
+  btn.classList.add("spin");
 });
 
 /* شروع سایت */
