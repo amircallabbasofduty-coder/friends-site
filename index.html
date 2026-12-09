@@ -17,6 +17,9 @@
   --border:#ffffff17;
   --accent:#36d17c;
   --accent2:#1fa463;
+  --team1:#36d17c;
+  --team2:#20a9ff;
+  --soon:#ffbe3b;
   --shadow:0 12px 35px #0004;
   --ease-smooth:cubic-bezier(.22,1,.36,1);
   --ease-spring:cubic-bezier(.34,1.36,.64,1);
@@ -31,6 +34,9 @@ body.light {
   --border:#00000017;
   --accent:#159957;
   --accent2:#0e7d46;
+  --team1:#159957;
+  --team2:#0e78c2;
+  --soon:#d48806;
   --shadow:0 10px 30px #0001;
 }
 * {box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -44,7 +50,7 @@ body {
     linear-gradient(135deg,var(--bg),var(--bg2));
   transition:background .45s var(--ease-smooth),color .35s var(--ease-smooth);
 }
-button,input {font:inherit}
+button,input,select {font:inherit}
 button {cursor:pointer;touch-action:manipulation}
 
 header {
@@ -128,7 +134,6 @@ main {width:min(1100px,calc(100% - 24px));margin:0 auto 45px}
 }
 .birthday-section.open #birthdayArrow {transform:rotate(180deg)}
 
-/* آکاردئون نرم تولدها با CSS Grid */
 .birthday-list {
   display:grid;
   grid-template-rows:0fr;
@@ -163,21 +168,48 @@ main {width:min(1100px,calc(100% - 24px));margin:0 auto 45px}
   border-color:var(--accent);
   background:linear-gradient(135deg,var(--card2),#36d17c10);
 }
+.birthday-row.soon {
+  border-color:#ffbe3b88;
+  background:linear-gradient(135deg,var(--card2),#ffbe3b14);
+}
 .birthday-rank {
   min-width:29px;height:29px;border-radius:9px;display:grid;
   place-items:center;color:var(--accent);background:#36d17c20;font-weight:900;
   transition:transform .3s var(--ease-spring),background .25s ease;
 }
+.birthday-row.soon .birthday-rank {
+  color:var(--soon);
+  background:#ffbe3b24;
+}
 .birthday-row:hover .birthday-rank {transform:scale(1.08);background:#36d17c30}
-.birthday-name {flex:1;font-size:13px;font-weight:800;min-width:0}
+.birthday-row.soon:hover .birthday-rank {background:#ffbe3b36}
+
+.birthday-name-wrap {
+  flex:1;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+}
+.birthday-name {font-size:13px;font-weight:800}
+.soon-badge {
+  display:inline-flex;align-items:center;gap:3px;
+  padding:2px 7px;border-radius:999px;
+  font-size:10px;font-weight:900;
+  color:var(--soon);background:#ffbe3b1f;border:1px solid #ffbe3b55;
+  animation:soonPulse 2.4s ease-in-out infinite;
+}
+@keyframes soonPulse {
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.04)}
+}
+
 .birthday-countdown {
   max-width:58%;font-size:11px;color:var(--muted);
   text-align:left;line-height:1.9
 }
+.birthday-row.soon .birthday-countdown {color:var(--text)}
 .birthday-extra {
   display:block;color:var(--accent);font-size:10px;margin-top:3px;
   animation:softReveal .28s var(--ease-smooth) both;
 }
+.birthday-row.soon .birthday-extra {color:var(--soon)}
 @keyframes softReveal {
   from{opacity:0;transform:translateY(-4px)}
   to{opacity:1;transform:translateY(0)}
@@ -249,11 +281,23 @@ main {width:min(1100px,calc(100% - 24px));margin:0 auto 45px}
 
 #peopleGrid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .person-card {
+  position:relative;
   overflow:hidden;border:1px solid var(--border);border-radius:17px;
   background:var(--card);box-shadow:var(--shadow);cursor:pointer;min-width:0;
   animation:cardEnter .5s var(--ease-smooth) both;
   animation-delay:min(calc(var(--card-index,0) * 45ms),450ms);
   transition:transform .34s var(--ease-spring),box-shadow .32s var(--ease-smooth),border-color .28s ease;
+}
+.person-card.soon-card {
+  border-color:#ffbe3b80;
+  box-shadow:var(--shadow),0 0 0 1px #ffbe3b26;
+}
+.card-soon-tag {
+  position:absolute;top:10px;right:10px;z-index:3;
+  padding:4px 9px;border-radius:999px;
+  font-size:10px;font-weight:900;
+  color:#1c1404;background:linear-gradient(135deg,#ffd369,#ffbe3b);
+  box-shadow:0 4px 12px #0005;
 }
 @keyframes cardEnter {
   from{opacity:0;transform:translateY(16px) scale(.97)}
@@ -263,6 +307,10 @@ main {width:min(1100px,calc(100% - 24px));margin:0 auto 45px}
   transform:translateY(-6px);
   border-color:#36d17c75;
   box-shadow:0 18px 36px #0005,0 0 0 1px #36d17c25;
+}
+.person-card.soon-card:hover {
+  border-color:var(--soon);
+  box-shadow:0 18px 36px #0005,0 0 0 2px #ffbe3b38;
 }
 .person-card:active {transform:translateY(-2px) scale(.985)}
 .person-image {
@@ -314,62 +362,58 @@ main {width:min(1100px,calc(100% - 24px));margin:0 auto 45px}
   to{opacity:1;transform:scale(1) translateY(0);box-shadow:0 0 35px #36d17c22}
 }
 
-.game-player {
-  position:absolute;transform:translate(-50%,-50%);width:65px;
-  display:flex;flex-direction:column;align-items:center;z-index:5;cursor:pointer;
-  animation:playerEnter .52s var(--ease-spring) both;
-  animation-delay:calc(var(--player-index,0) * 60ms);
-  transition:left .55s var(--ease-spring),top .55s var(--ease-spring),transform .25s var(--ease-spring);
+/* کنترل‌های هوشمند ترکیب و چیدمان */
+.game-controls {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin-bottom:14px;
 }
-@keyframes playerEnter {
-  from{opacity:0;transform:translate(-50%,-35%) scale(.62)}
-  to{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.control-box {
+  padding:10px 12px;
+  border-radius:13px;
+  background:var(--card);
+  border:1px solid var(--border);
+  box-shadow:var(--shadow);
+  display:flex;
+  flex-direction:column;
+  gap:6px;
 }
-.game-player img {
-  width:clamp(27px,7vw,43px);height:clamp(27px,7vw,43px);
-  object-fit:cover;border-radius:50%;border:2px solid white;
-  box-shadow:0 4px 12px #0007;background:#222;
-  transition:transform .28s var(--ease-spring),box-shadow .28s ease;
+.control-label {
+  font-size:11px;
+  font-weight:900;
+  color:var(--muted);
 }
-.game-player:hover img {
-  transform:scale(1.14);
-  box-shadow:0 0 0 3px #36d17c75,0 6px 18px #0009;
+.control-select {
+  width:100%;
+  min-height:38px;
+  padding:0 10px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  background:var(--card2);
+  color:var(--text);
+  font-size:12px;
+  font-weight:800;
+  outline:none;
+  transition:border-color .25s ease;
 }
-.game-player:active img {transform:scale(.96)}
+.control-select:focus {border-color:var(--accent)}
 
-.bench-player {
-  transition:background .25s ease,border-color .25s ease,transform .28s var(--ease-spring),box-shadow .25s ease;
+.game-actions-row {
+  display:grid;
+  grid-template-columns:1.25fr 1fr;
+  gap:10px;
+  margin-bottom:14px;
 }
-.bench-player:hover {
-  transform:translateY(-2px);
-  background:#36d17c14;
-  box-shadow:0 6px 14px #0002;
-}
-.bench-player:active {transform:scale(.98)}
-
-@media(prefers-reduced-motion:reduce) {
-  #gamePage.entering,#homePage.entering,.game-player,#gamePage.entering .game-pitch-wrapper,
-  #openGame .action-icon,.logo,.person-card,.birthday-extra,.random-result.show,#themeToggle.spin,header {animation:none!important}
-  #openGame,.game-player img,.bench-player,.birthday-list,.person-card,.person-image,#themeToggle,.search,.birthday-row {transition:none!important}
-}
-
-.page-header {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
-.page-title {font-size:clamp(22px,5vw,30px);font-weight:900;margin:0}
-.back-button,.small-button {
-  border:1px solid var(--border);border-radius:11px;padding:10px 12px;
-  min-height:42px;background:var(--card);color:var(--text);
-  font-size:12px;font-weight:800;
-  transition:transform .25s var(--ease-spring),border-color .25s ease,background .25s ease;
-}
-.back-button:hover,.small-button:hover {transform:translateY(-2px);border-color:var(--accent)}
-.back-button:active,.small-button:active {transform:scale(.96)}
-
-.game-description {color:var(--muted);font-size:12px;line-height:2;margin-bottom:13px}
 .balanced-button {
-  width:100%;padding:13px;min-height:45px;margin-bottom:14px;
+  width:100%;padding:13px;min-height:45px;margin:0;
   border-radius:12px;border:1px solid #36d17c55;
-  background:#36d17c1a;color:var(--text);font-weight:900;
+  background:#36d17c1a;color:var(--text);font-weight:900;font-size:13px;
   transition:transform .28s var(--ease-spring),background .25s ease,border-color .25s ease,box-shadow .25s ease;
+}
+.balanced-button.smart {
+  border-color:#20a9ff66;
+  background:#20a9ff1c;
 }
 .balanced-button:hover {
   transform:translateY(-2px);
@@ -377,8 +421,37 @@ main {width:min(1100px,calc(100% - 24px));margin:0 auto 45px}
   border-color:var(--accent);
   box-shadow:0 8px 20px #36d17c1c;
 }
+.balanced-button.smart:hover {
+  background:#20a9ff2b;
+  border-color:var(--team2);
+  box-shadow:0 8px 20px #20a9ff22;
+}
 .balanced-button:active {transform:scale(.985)}
 
+/* برچسب تیم‌ها بالای زمین */
+.teams-banner {
+  max-width:660px;
+  margin:0 auto 10px;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+}
+.team-pill {
+  padding:8px 12px;
+  border-radius:12px;
+  background:var(--card);
+  border:1px solid var(--border);
+  font-size:12px;
+  font-weight:900;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.team-pill.t1 {border-color:#36d17c66;color:var(--team1)}
+.team-pill.t2 {border-color:#20a9ff66;color:var(--team2)}
+.team-pill-sub {font-size:10px;color:var(--muted);font-weight:700}
+
+/* زمین فوتسال با خط‌کشی کامل‌تر */
 .game-pitch-wrapper {
   max-width:660px;margin:auto;padding:6px;border-radius:16px;
   background:linear-gradient(145deg,#151f2d,#0c1623)
@@ -400,19 +473,113 @@ main {width:min(1100px,calc(100% - 24px));margin:0 auto 45px}
   position:absolute;left:50%;top:50%;width:7px;height:7px;
   border-radius:50%;background:white;transform:translate(-50%,-50%)
 }
-.penalty {position:absolute;left:25%;width:50%;height:13%;border:2px solid #ffffffd9}
-.penalty.top {top:-1px;border-top:0;border-radius:0 0 35% 35%}
-.penalty.bottom {bottom:-1px;border-bottom:0;border-radius:35% 35% 0 0}
+.penalty {position:absolute;left:22%;width:56%;height:15%;border:2px solid #ffffffd9}
+.penalty.top {top:-1px;border-top:0;border-radius:0 0 38% 38%}
+.penalty.bottom {bottom:-1px;border-bottom:0;border-radius:38% 38% 0 0}
+
+/* خط ۶ قدم و نقاط پنالتی فوتسال */
+.goal-area {
+  position:absolute;left:34%;width:32%;height:6.5%;
+  border:2px solid #ffffffc8;
+}
+.goal-area.top {top:-1px;border-top:0;border-radius:0 0 18% 18%}
+.goal-area.bottom {bottom:-1px;border-bottom:0;border-radius:18% 18% 0 0}
+
+.penalty-spot {
+  position:absolute;left:50%;width:6px;height:6px;
+  border-radius:50%;background:#ffffffea;transform:translate(-50%,-50%);
+}
+.penalty-spot.top {top:11.5%}
+.penalty-spot.bottom {bottom:11.5%}
+
+.second-spot {
+  position:absolute;left:50%;width:5px;height:5px;
+  border-radius:50%;background:#ffffffb8;transform:translate(-50%,-50%);
+}
+.second-spot.top {top:18.5%}
+.second-spot.bottom {bottom:18.5%}
+
+.corner-arc {
+  position:absolute;width:22px;height:22px;border:2px solid #ffffffc4;border-radius:50%;
+}
+.corner-arc.tl {top:-11px;left:-11px}
+.corner-arc.tr {top:-11px;right:-11px}
+.corner-arc.bl {bottom:-11px;left:-11px}
+.corner-arc.br {bottom:-11px;right:-11px}
+
 .goal {position:absolute;left:39%;width:22%;height:3%;border:2px solid white}
 .goal.top {top:-3px;border-top:0}
 .goal.bottom {bottom:-3px;border-bottom:0}
+
+/* برچسب تیم‌ها داخل زمین */
+.pitch-team-tag {
+  position:absolute;left:10px;z-index:4;
+  padding:3px 8px;border-radius:8px;
+  font-size:10px;font-weight:900;
+  backdrop-filter:blur(4px);
+  pointer-events:none;
+}
+.pitch-team-tag.top-tag {
+  top:10px;
+  background:#20a9ff33;
+  border:1px solid #20a9ff88;
+  color:#e8f6ff;
+}
+.pitch-team-tag.bottom-tag {
+  bottom:10px;
+  background:#36d17c33;
+  border:1px solid #36d17c88;
+  color:#eafff3;
+}
+
+.game-player {
+  position:absolute;transform:translate(-50%,-50%);width:65px;
+  display:flex;flex-direction:column;align-items:center;z-index:5;cursor:pointer;
+  animation:playerEnter .52s var(--ease-spring) both;
+  animation-delay:calc(var(--player-index,0) * 60ms);
+  transition:left .55s var(--ease-spring),top .55s var(--ease-spring),transform .25s var(--ease-spring);
+}
+.game-player.swapped {
+  animation:playerSwapPop .65s var(--ease-spring) both !important;
+  z-index:8;
+}
+@keyframes playerEnter {
+  from{opacity:0;transform:translate(-50%,-35%) scale(.62)}
+  to{opacity:1;transform:translate(-50%,-50%) scale(1)}
+}
+@keyframes playerSwapPop {
+  0%{opacity:.4;transform:translate(-50%,-50%) scale(.55) rotate(-8deg)}
+  60%{opacity:1;transform:translate(-50%,-50%) scale(1.18) rotate(3deg)}
+  100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}
+}
+
+.game-player img {
+  width:clamp(27px,7vw,43px);height:clamp(27px,7vw,43px);
+  object-fit:cover;border-radius:50%;border:2px solid white;
+  box-shadow:0 4px 12px #0007;background:#222;
+  transition:transform .28s var(--ease-spring),box-shadow .28s ease,border-color .25s ease;
+}
+.game-player.team-1 img {border-color:#7cf0ae}
+.game-player.team-2 img {border-color:#7ccbff}
+.game-player.swapped img {
+  box-shadow:0 0 0 4px #ffd369aa,0 8px 20px #000a;
+}
+.game-player:hover img {
+  transform:scale(1.14);
+  box-shadow:0 0 0 3px #36d17c75,0 6px 18px #0009;
+}
+.game-player:active img {transform:scale(.96)}
 
 .game-player-name {
   max-width:65px;margin-top:3px;padding:3px 4px;border-radius:5px;
   background:#000b;color:white;font-size:7px;font-weight:900;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center
 }
-.game-player-role {margin-top:2px;color:white;font-size:7px}
+.game-player-role {
+  margin-top:2px;padding:1px 4px;border-radius:4px;
+  color:white;font-size:7px;background:#0007;
+}
+
 .bench {
   max-width:660px;margin:14px auto;padding:13px;border-radius:14px;
   background:#7f7f7f12;border:1px solid var(--border)
@@ -421,8 +588,25 @@ main {width:min(1100px,calc(100% - 24px));margin:0 auto 45px}
 .bench-list {display:flex;flex-wrap:wrap;gap:8px}
 .bench-player {
   display:flex;align-items:center;gap:8px;cursor:pointer;padding:7px;
-  border-radius:11px;border:1px solid transparent;min-height:56px;flex:1 1 180px
+  border-radius:11px;border:1px solid transparent;min-height:56px;flex:1 1 180px;
+  transition:background .25s ease,border-color .25s ease,transform .28s var(--ease-spring),box-shadow .25s ease;
 }
+.bench-player.swapped {
+  animation:benchSwapFlash .65s var(--ease-spring) both;
+  border-color:#ffbe3b;
+  background:#ffbe3b1e;
+}
+@keyframes benchSwapFlash {
+  0%{opacity:.4;transform:scale(.92)}
+  55%{transform:scale(1.04)}
+  100%{opacity:1;transform:scale(1)}
+}
+.bench-player:hover {
+  transform:translateY(-2px);
+  background:#36d17c14;
+  box-shadow:0 6px 14px #0002;
+}
+.bench-player:active {transform:scale(.98)}
 .bench-player.selected-substitute {
   border-color:var(--accent);
   background:#36d17c22;
@@ -498,6 +682,7 @@ footer {text-align:center;color:var(--muted);font-size:11px;padding:20px}
   .person-name {font-size:12px}
   .section {padding:12px;border-radius:16px}
   .action-button {min-height:64px;padding:10px}
+  .game-controls,.game-actions-row {grid-template-columns:1fr}
   .game-pitch-wrapper {padding:4px}
   .game-player {width:58px}
   .game-player-name {max-width:58px;font-size:6px}
@@ -587,19 +772,64 @@ footer {text-align:center;color:var(--muted);font-size:11px;padding:20px}
 
     <p class="game-description">
       برای دیدن مشخصات، روی بازیکن بزن. برای تعویض، ابتدا بازیکن ذخیره را انتخاب کن و بعد بازیکنی از داخل زمین را بزن.
-      با زدن «ساخت ترکیب جدید»، تمام بازیکنان دوباره بین دو تیم تقسیم می‌شوند.
+      می‌تونی چیدمان تیم‌ها رو تغییر بدی یا از تقسیم متعادل بر اساس پست استفاده کنی.
     </p>
 
-    <button class="balanced-button" id="shuffleTeams">
-      🔄 ساخت ترکیب جدید تیم‌ها
-    </button>
+    <div class="game-controls">
+      <div class="control-box">
+        <label class="control-label" for="formationSelect">📐 چیدمان زمین</label>
+        <select class="control-select" id="formationSelect">
+          <option value="2-2-1">چیدمان ۲-۲-۱ (متعادل فوتسال)</option>
+          <option value="3-2">چیدمان ۳-۲ (تهاجمی / خطی)</option>
+        </select>
+      </div>
+      <div class="control-box">
+        <label class="control-label" for="balanceModeSelect">⚖️ روش تقسیم تیم‌ها</label>
+        <select class="control-select" id="balanceModeSelect">
+          <option value="balanced">متعادل بر اساس پست (دروازه‌بان و خطوط)</option>
+          <option value="random">کاملاً تصادفی</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="game-actions-row">
+      <button class="balanced-button" id="shuffleTeams">
+        🔄 ساخت ترکیب جدید تیم‌ها
+      </button>
+      <button class="balanced-button smart" id="smartBalanceBtn">
+        ⚖️ تقسیم متعادل بر اساس پست
+      </button>
+    </div>
+
+    <div class="teams-banner">
+      <div class="team-pill t1">
+        <span>🟢 تیم ۱ (پایین)</span>
+        <span class="team-pill-sub" id="team1Summary">۶ بازیکن</span>
+      </div>
+      <div class="team-pill t2">
+        <span>🔵 تیم ۲ (بالا)</span>
+        <span class="team-pill-sub" id="team2Summary">۶ بازیکن</span>
+      </div>
+    </div>
 
     <div class="game-pitch-wrapper">
       <div class="game-pitch" id="gamePitch">
+        <span class="pitch-team-tag top-tag">تیم ۲</span>
+        <span class="pitch-team-tag bottom-tag">تیم ۱</span>
         <div class="game-pitch-center"></div>
         <div class="game-pitch-dot"></div>
         <div class="penalty top"></div>
         <div class="penalty bottom"></div>
+        <div class="goal-area top"></div>
+        <div class="goal-area bottom"></div>
+        <div class="penalty-spot top"></div>
+        <div class="penalty-spot bottom"></div>
+        <div class="second-spot top"></div>
+        <div class="second-spot bottom"></div>
+        <div class="corner-arc tl"></div>
+        <div class="corner-arc tr"></div>
+        <div class="corner-arc bl"></div>
+        <div class="corner-arc br"></div>
         <div class="goal top"></div>
         <div class="goal bottom"></div>
       </div>
@@ -731,27 +961,6 @@ function imageHTML(person,extra="") {
     onerror="this.onerror=null;this.src='${fallback}'">`;
 }
 
-/* معرفی افراد */
-function renderPeople(query="") {
-  const q=normalize(query);
-  const results=people.filter(p=>
-    normalize([p.name,p.school,p.grade,p.field,p.futsal,p.birth].join(" ")).includes(q)
-  );
-
-  $("peopleGrid").innerHTML=results.length ? results.map((p,idx)=>`
-    <article class="person-card" style="--card-index:${idx}" data-person="${escapeHTML(p.name)}">
-      ${imageHTML(p,"person-image")}
-      <div class="person-info">
-        <h3 class="person-name">${escapeHTML(p.name)}</h3>
-        <div class="person-position">
-          ⚽ ${escapeHTML(p.futsal)}<br>
-          🎓 ${escapeHTML(p.field)}
-        </div>
-      </div>
-    </article>
-  `).join("") : `<div class="empty">کسی با این مشخصات پیدا نشد.</div>`;
-}
-
 /* تبدیل تاریخ شمسی به میلادی */
 function jalaliToGregorian(jy,jm,jd) {
   jy=Number(jy);jm=Number(jm);jd=Number(jd);
@@ -812,7 +1021,7 @@ function birthdayDate(person,reference=new Date()) {
 function birthdayInfo(person,reference=new Date()) {
   const target=birthdayDate(person,reference);
 
-  if(!target) return {days:9999,seconds:Infinity,text:"تاریخ نامشخص"};
+  if(!target) return {days:9999,seconds:Infinity,text:"تاریخ نامشخص",isSoon:false};
 
   const seconds=Math.max(0,Math.floor((target-reference)/1000));
   const days=Math.floor(seconds/86400);
@@ -826,13 +1035,42 @@ function birthdayInfo(person,reference=new Date()) {
   else if(days===0) text=`${hours} ساعت، ${minutes} دقیقه و ${secs} ثانیه`;
   else text=`${days} روز، ${hours} ساعت، ${minutes} دقیقه و ${secs} ثانیه`;
 
-  return {days,seconds,hours,minutes,secs,text};
+  return {days,seconds,hours,minutes,secs,text,isSoon:days<7};
+}
+
+/* معرفی افراد */
+function renderPeople(query="") {
+  const q=normalize(query);
+  const results=people.filter(p=>
+    normalize([p.name,p.school,p.grade,p.field,p.futsal,p.birth].join(" ")).includes(q)
+  );
+
+  $("peopleGrid").innerHTML=results.length ? results.map((p,idx)=>{
+    const info=birthdayInfo(p);
+    const soonLabel=info.days===0?"🎂 امروز تولدشه!":`🎂 ${info.days} روز تا تولد`;
+
+    return `
+      <article class="person-card ${info.isSoon?"soon-card":""}"
+        style="--card-index:${idx}" data-person="${escapeHTML(p.name)}">
+        ${info.isSoon?`<span class="card-soon-tag">${escapeHTML(soonLabel)}</span>`:""}
+        ${imageHTML(p,"person-image")}
+        <div class="person-info">
+          <h3 class="person-name">${escapeHTML(p.name)}</h3>
+          <div class="person-position">
+            ⚽ ${escapeHTML(p.futsal)}<br>
+            🎓 ${escapeHTML(p.field)}
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("") : `<div class="empty">کسی با این مشخصات پیدا نشد.</div>`;
 }
 
 /*
   تولدها:
   حالت عادی فقط روزها را نشان می‌دهد.
   با کلیک روی یک ردیف، ساعت و دقیقه و ثانیه هم ظاهر می‌شوند.
+  تولدهای کمتر از ۷ روز با نشان و هایلایت ویژه مشخص می‌شوند.
 */
 const expandedBirthdays=new Set();
 
@@ -847,11 +1085,14 @@ function renderBirthdays() {
     const dayText=item.days===0?"امروز تولدشه 🎉":`${item.days} روز باقی‌مانده`;
 
     return `
-      <div class="birthday-row ${open?"expanded":""}"
+      <div class="birthday-row ${open?"expanded":""} ${item.isSoon?"soon":""}"
         data-birthday="${escapeHTML(item.person.name)}"
         role="button" tabindex="0" aria-expanded="${open}">
         <div class="birthday-rank">${i+1}</div>
-        <div class="birthday-name">${escapeHTML(item.person.name)}</div>
+        <div class="birthday-name-wrap">
+          <span class="birthday-name">${escapeHTML(item.person.name)}</span>
+          ${item.isSoon?`<span class="soon-badge">⚡ تولد نزدیک</span>`:""}
+        </div>
         <div class="birthday-countdown">
           <span>${dayText}</span>
           ${open?`<span class="birthday-extra">${escapeHTML(item.text)}</span>`:""}
@@ -1010,7 +1251,7 @@ document.querySelectorAll("[data-back]").forEach(button=>{
   button.addEventListener("click",()=>showPage("home"));
 });
 
-/* ترکیب فوتبال */
+/* ترکیب فوتبال، چیدمان‌ها و تقسیم متعادل */
 function shuffle(array) {
   const result=[...array];
   for(let i=result.length-1;i>0;i--) {
@@ -1020,59 +1261,136 @@ function shuffle(array) {
   return result;
 }
 
+function getRoleCategory(person) {
+  const f=normalize(person.futsal);
+  if(f.includes("دروازبان")||f.includes("دروازه‌بان")) return "gk";
+  if(f.includes("دفاع")) return "def";
+  if(f.includes("هافبک")) return "mid";
+  if(f.includes("مهاجم")||f.includes("وینگر")) return "fwd";
+  return "any";
+}
+
+function buildBalancedSplit(sourcePeople) {
+  const pools={gk:[],def:[],mid:[],fwd:[],any:[]};
+  shuffle(sourcePeople).forEach(p=>pools[getRoleCategory(p)].push(p));
+
+  const teamA=[];
+  const teamB=[];
+  const bench=[];
+  let turn="A";
+
+  const order=["gk","def","mid","fwd","any"];
+  order.forEach(cat=>{
+    pools[cat].forEach(player=>{
+      if(teamA.length<6 && (turn==="A" || teamB.length>=6)) {
+        teamA.push(player);
+        turn="B";
+      } else if(teamB.length<6) {
+        teamB.push(player);
+        turn="A";
+      } else {
+        bench.push(player);
+      }
+    });
+  });
+
+  return {teamA,teamB,bench};
+}
+
 let currentTeamA=[];
 let currentTeamB=[];
 let currentBench=[];
 let selectedSubstitute=null;
+let recentlySwappedNames=new Set();
 
-/*
-  هر بار ترکیب جدید ساخته شود، بازیکنان بین دو تیم تقسیم می‌شوند.
-  شش بازیکن برای هر تیم در نظر گرفته شده است.
-*/
-function buildGameTeams() {
-  const shuffled=shuffle(people);
+function buildGameTeams(modeOverride=null) {
+  const mode=modeOverride || $("balanceModeSelect").value;
+  recentlySwappedNames.clear();
 
-  currentTeamA=shuffled.slice(0,6);
-  currentTeamB=shuffled.slice(6,12);
-  currentBench=shuffled.slice(12);
+  if(mode==="balanced") {
+    const split=buildBalancedSplit(people);
+    currentTeamA=split.teamA;
+    currentTeamB=split.teamB;
+    currentBench=split.bench;
+  } else {
+    const shuffled=shuffle(people);
+    currentTeamA=shuffled.slice(0,6);
+    currentTeamB=shuffled.slice(6,12);
+    currentBench=shuffled.slice(12);
+  }
+
   selectedSubstitute=null;
-
   renderPitch();
   renderBench();
+  updateTeamSummaries();
+}
+
+function updateTeamSummaries() {
+  const gkA=currentTeamA.filter(p=>getRoleCategory(p)==="gk").length;
+  const gkB=currentTeamB.filter(p=>getRoleCategory(p)==="gk").length;
+  $("team1Summary").textContent=`${currentTeamA.length} بازیکن · ${gkA} گلر`;
+  $("team2Summary").textContent=`${currentTeamB.length} بازیکن · ${gkB} گلر`;
+}
+
+function getFormationPositions(formation) {
+  if(formation==="3-2") {
+    const positionsA=[
+      {x:50,y:92,role:"دروازه‌بان"},
+      {x:22,y:78,role:"دفاع چپ"},
+      {x:50,y:80,role:"دفاع وسط"},
+      {x:78,y:78,role:"دفاع راست"},
+      {x:33,y:62,role:"هافبک چپ"},
+      {x:67,y:62,role:"هافبک راست"}
+    ];
+    const positionsB=[
+      {x:50,y:8,role:"دروازه‌بان"},
+      {x:22,y:22,role:"دفاع چپ"},
+      {x:50,y:20,role:"دفاع وسط"},
+      {x:78,y:22,role:"دفاع راست"},
+      {x:33,y:38,role:"هافبک چپ"},
+      {x:67,y:38,role:"هافبک راست"}
+    ];
+    return {positionsA,positionsB};
+  }
+
+  // پیش‌فرض: چیدمان ۲-۲-۱ (دروازه‌بان + ۲ دفاع + ۲ هافبک + ۱ مهاجم)
+  const positionsA=[
+    {x:50,y:91.5,role:"دروازه‌بان"},
+    {x:26,y:78,role:"دفاع چپ"},
+    {x:74,y:78,role:"دفاع راست"},
+    {x:28,y:64,role:"هافبک چپ"},
+    {x:72,y:64,role:"هافبک راست"},
+    {x:50,y:54.5,role:"مهاجم"}
+  ];
+  const positionsB=[
+    {x:50,y:8.5,role:"دروازه‌بان"},
+    {x:26,y:22,role:"دفاع چپ"},
+    {x:74,y:22,role:"دفاع راست"},
+    {x:28,y:36,role:"هافبک چپ"},
+    {x:72,y:36,role:"هافبک راست"},
+    {x:50,y:45.5,role:"مهاجم"}
+  ];
+  return {positionsA,positionsB};
 }
 
 function renderPitch() {
   const pitch=$("gamePitch");
   pitch.querySelectorAll(".game-player").forEach(el=>el.remove());
 
-  const positionsA=[
-    {x:50,y:91,role:"دروازه‌بان"},
-    {x:25,y:77,role:"دفاع"},
-    {x:75,y:77,role:"دفاع"},
-    {x:25,y:62,role:"هافبک"},
-    {x:75,y:62,role:"هافبک"},
-    {x:50,y:55,role:"مهاجم"}
-  ];
-
-  const positionsB=[
-    {x:50,y:9,role:"دروازه‌بان"},
-    {x:25,y:23,role:"دفاع"},
-    {x:75,y:23,role:"دفاع"},
-    {x:25,y:38,role:"هافبک"},
-    {x:75,y:38,role:"هافبک"},
-    {x:50,y:45,role:"مهاجم"}
-  ];
+  const formation=$("formationSelect").value;
+  const {positionsA,positionsB}=getFormationPositions(formation);
 
   const lineup=[
-    ...currentTeamA.map((p,i)=>({p,pos:positionsA[i],team:"تیم ۱"})),
-    ...currentTeamB.map((p,i)=>({p,pos:positionsB[i],team:"تیم ۲"}))
+    ...currentTeamA.map((p,i)=>({p,pos:positionsA[i],team:"تیم ۱",teamClass:"team-1"})),
+    ...currentTeamB.map((p,i)=>({p,pos:positionsB[i],team:"تیم ۲",teamClass:"team-2"}))
   ];
 
-  lineup.forEach(({p,pos,team},index)=>{
+  lineup.forEach(({p,pos,team,teamClass},index)=>{
     if(!p||!pos)return;
 
+    const isSwapped=recentlySwappedNames.has(p.name);
     const player=document.createElement("div");
-    player.className="game-player";
+    player.className=`game-player ${teamClass} ${isSwapped?"swapped":""}`;
     player.style.setProperty("--player-index",index);
     player.dataset.gamePlayer=p.name;
     player.dataset.person=p.name;
@@ -1082,34 +1400,46 @@ function renderPitch() {
     player.innerHTML=`
       ${imageHTML(p)}
       <div class="game-player-name">${escapeHTML(p.name)}</div>
-      <div class="game-player-role">${pos.role}</div>
+      <div class="game-player-role">${team} · ${pos.role}</div>
     `;
 
-    player.title=team;
+    player.title=`${team} - ${pos.role}`;
     pitch.appendChild(player);
   });
 }
 
 function renderBench() {
   $("benchList").innerHTML=currentBench.length
-    ?currentBench.map(p=>`
-      <div class="bench-player ${selectedSubstitute===p.name?"selected-substitute":""}"
-        data-substitute="${escapeHTML(p.name)}" role="button" tabindex="0">
-        ${imageHTML(p)}
-        <div>
-          <div class="bench-name">${escapeHTML(p.name)}</div>
-          <div class="bench-role">
-            ${selectedSubstitute===p.name?"انتخاب شد؛ بازیکن زمین را بزن":"برای تعویض انتخاب کن"}
+    ?currentBench.map(p=>{
+      const isSwapped=recentlySwappedNames.has(p.name);
+      return `
+        <div class="bench-player ${selectedSubstitute===p.name?"selected-substitute":""} ${isSwapped?"swapped":""}"
+          data-substitute="${escapeHTML(p.name)}" role="button" tabindex="0">
+          ${imageHTML(p)}
+          <div>
+            <div class="bench-name">${escapeHTML(p.name)}</div>
+            <div class="bench-role">
+              ${selectedSubstitute===p.name?"انتخاب شد؛ بازیکن زمین را بزن":"برای تعویض انتخاب کن"}
+            </div>
           </div>
         </div>
-      </div>
-    `).join("")
+      `;
+    }).join("")
     :`<div style="color:var(--muted);font-size:12px;line-height:1.8">
         همه بازیکنان داخل زمین هستند؛ بازیکن ذخیره‌ای وجود ندارد.
       </div>`;
 }
 
-$("shuffleTeams").addEventListener("click",buildGameTeams);
+$("shuffleTeams").addEventListener("click",()=>buildGameTeams());
+$("smartBalanceBtn").addEventListener("click",()=>{
+  $("balanceModeSelect").value="balanced";
+  buildGameTeams("balanced");
+});
+$("formationSelect").addEventListener("change",()=>{
+  recentlySwappedNames.clear();
+  renderPitch();
+});
+$("balanceModeSelect").addEventListener("change",()=>buildGameTeams());
 
 /* تعامل‌ها */
 document.addEventListener("click",event=>{
@@ -1149,9 +1479,16 @@ document.addEventListener("click",event=>{
     else return;
 
     currentBench[benchIndex]=outgoing;
+    recentlySwappedNames=new Set([sub.name,outgoing.name]);
     selectedSubstitute=null;
+
     renderPitch();
     renderBench();
+    updateTeamSummaries();
+
+    setTimeout(()=>{
+      recentlySwappedNames.clear();
+    },750);
     return;
   }
 
