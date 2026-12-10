@@ -250,7 +250,7 @@ body.theme-neon h1 {
 .subtitle {margin-top:6px;color:var(--muted);font-size:12px}
 main {width:min(680px,calc(100% - 22px));margin:0 auto 40px}
 
-/* دکمه تغییر تم بهینه‌شده برای لمس موبایل */
+/* دکمه تغییر تم */
 #themeToggle {
   position:fixed;top:calc(10px + env(safe-area-inset-top));left:11px;
   z-index:1000;min-height:42px;padding:0 13px;border-radius:999px;
@@ -293,7 +293,6 @@ main {width:min(680px,calc(100% - 22px));margin:0 auto 40px}
   box-shadow:0 12px 28px color-mix(in srgb, var(--accent) 24%, transparent),0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent),inset 0 1px 0 var(--glass-shine);
 }
 
-/* پنل‌ها با کادر واضح در تمام تم‌ها */
 .section {
   position:relative;
   margin-bottom:15px;padding:14px;border:1.5px solid var(--border);
@@ -414,7 +413,6 @@ main {width:min(680px,calc(100% - 22px));margin:0 auto 40px}
   to{opacity:1;transform:translateY(0)}
 }
 
-/* دکمه‌های عملیاتی با کادر کاملاً خوانا در هر ۶ تم */
 .action-button {
   position:relative;overflow:hidden;isolation:isolate;
   width:100%;min-height:66px;padding:12px 13px;border-radius:17px;
@@ -485,7 +483,6 @@ main {width:min(680px,calc(100% - 22px));margin:0 auto 40px}
   to{opacity:1;transform:translateY(0) scale(1)}
 }
 
-/* گرید موبایل‌محور: ۲ ستونه در گوشی و ۳ ستونه در صفحه‌های بزرگ‌تر */
 #peopleGrid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 @media(min-width:640px) {
   #peopleGrid {grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -791,31 +788,101 @@ body.theme-neon .game-pitch {
   color:#eafff3;
 }
 
+/* استایل بازیکن داخل زمین و انیمیشن‌های جابه‌جایی دستی */
 .game-player {
   position:absolute;transform:translate(-50%,-50%);width:62px;
-  display:flex;flex-direction:column;align-items:center;z-index:5;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;z-index:5;
+  cursor:grab;user-select:none;touch-action:none;
   animation:playerEnter .5s var(--ease-spring) both;
   animation-delay:calc(var(--player-index,0) * 55ms);
-  transition:left .55s var(--ease-spring),top .55s var(--ease-spring),transform .25s var(--ease-spring);
+  transition:left .52s var(--ease-spring),top .52s var(--ease-spring),transform .25s var(--ease-spring),filter .25s ease;
 }
+.game-player.no-enter-anim {
+  animation:none;
+}
+.game-player.is-dragging {
+  cursor:grabbing;
+  z-index:120 !important;
+  transition:none !important;
+  animation:none !important;
+  transform:translate(-50%,-58%) scale(1.24) rotate(-3deg) !important;
+  filter:drop-shadow(0 16px 22px #000000c4);
+}
+.game-player.is-dragging img {
+  border-width:3px;
+  border-color:#ffd369 !important;
+  box-shadow:0 0 0 6px #ffd36955,0 0 24px #ffd369aa,0 12px 24px #000c;
+  animation:dragPulseRing 1s ease-in-out infinite;
+}
+.game-player.is-dragging .game-player-name {
+  background:#ffd369;
+  color:#141414;
+  border-color:#fff;
+  box-shadow:0 4px 12px #0008;
+}
+@keyframes dragPulseRing {
+  0%,100%{box-shadow:0 0 0 5px #ffd36955,0 0 20px #ffd36988,0 10px 20px #000c}
+  50%{box-shadow:0 0 0 10px #ffd36922,0 0 30px #ffd369cc,0 14px 26px #000c}
+}
+
+/* هدف هنگام هاور روی بازیکن دیگر */
+.game-player.drop-target {
+  z-index:30;
+  transform:translate(-50%,-50%) scale(1.18) !important;
+}
+.game-player.drop-target img {
+  border-color:#38bdf8 !important;
+  box-shadow:0 0 0 6px #38bdf866,0 0 24px #38bdf8cc !important;
+}
+
+/* انیمیشن فرود و جابه‌جایی باحال */
+.game-player.just-dropped {
+  animation:playerLandBounce .62s var(--ease-spring) both !important;
+  z-index:20;
+}
+@keyframes playerLandBounce {
+  0%{transform:translate(-50%,-58%) scale(1.28) rotate(-4deg)}
+  38%{transform:translate(-50%,-46%) scale(.88) rotate(3deg)}
+  72%{transform:translate(-50%,-52%) scale(1.08) rotate(-1deg)}
+  100%{transform:translate(-50%,-50%) scale(1) rotate(0)}
+}
+
 .game-player.swapped {
   animation:playerSwapPop .65s var(--ease-spring) both !important;
-  z-index:8;
+  z-index:18;
 }
 @keyframes playerEnter {
   from{opacity:0;transform:translate(-50%,-35%) scale(.62)}
   to{opacity:1;transform:translate(-50%,-50%) scale(1)}
 }
 @keyframes playerSwapPop {
-  0%{opacity:.4;transform:translate(-50%,-50%) scale(.55) rotate(-8deg)}
-  60%{opacity:1;transform:translate(-50%,-50%) scale(1.18) rotate(3deg)}
+  0%{opacity:.55;transform:translate(-50%,-50%) scale(.55) rotate(-10deg)}
+  58%{opacity:1;transform:translate(-50%,-50%) scale(1.22) rotate(4deg)}
   100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}
+}
+
+/* موج انرژی روی چمن هنگام رها کردن بازیکن */
+.drop-ripple {
+  position:absolute;
+  width:24px;height:24px;
+  border-radius:50%;
+  transform:translate(-50%,-50%) scale(.3);
+  border:3px solid #ffd369;
+  background:radial-gradient(circle,#ffd36966 0%,transparent 70%);
+  pointer-events:none;
+  z-index:4;
+  animation:pitchRipple .72s var(--ease-smooth) forwards;
+}
+@keyframes pitchRipple {
+  0%{opacity:1;transform:translate(-50%,-50%) scale(.35)}
+  65%{opacity:.85;transform:translate(-50%,-50%) scale(3.1)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(4.2)}
 }
 
 .game-player img {
   width:clamp(31px,8.5vw,44px);height:clamp(31px,8.5vw,44px);
   object-fit:cover;border-radius:50%;border:2px solid white;
-  box-shadow:0 4px 12px #0008;background:#222;
+  box-shadow:0 4px 12px #0008;background:#222;pointer-events:none;
   transition:transform .28s var(--ease-spring),box-shadow .28s ease,border-color .25s ease;
 }
 .game-player.team-1 img {border-color:var(--team1)}
@@ -829,11 +896,11 @@ body.theme-neon .game-pitch {
   max-width:62px;margin-top:3px;padding:2px 4px;border-radius:5px;
   background:#000c;color:white;font-size:6.5px;font-weight:900;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;
-  border:1px solid #ffffff22;
+  border:1px solid #ffffff22;pointer-events:none;
 }
 .game-player-role {
   margin-top:2px;padding:1px 4px;border-radius:4px;
-  color:white;font-size:6.5px;background:#0008;
+  color:white;font-size:6.5px;background:#0008;pointer-events:none;
 }
 
 .bench {
@@ -841,15 +908,22 @@ body.theme-neon .game-pitch {
   background:var(--card);border:1.5px solid var(--border);
   backdrop-filter:blur(14px) saturate(135%);
   -webkit-backdrop-filter:blur(14px) saturate(135%);
-  box-shadow:var(--shadow)
+  box-shadow:var(--shadow);
+  transition:border-color .25s ease,box-shadow .25s ease;
 }
 .bench-title {margin-bottom:9px;color:var(--muted);font-size:12px;font-weight:900}
 .bench-list {display:flex;flex-wrap:wrap;gap:8px}
 .bench-player {
-  display:flex;align-items:center;gap:9px;cursor:pointer;padding:8px 10px;
+  display:flex;align-items:center;gap:9px;cursor:grab;padding:8px 10px;
   border-radius:12px;border:1.5px solid var(--border);background:var(--card2);
-  min-height:58px;flex:1 1 200px;
-  transition:background .25s ease,border-color .25s ease,transform .25s var(--ease-spring);
+  min-height:58px;flex:1 1 200px;user-select:none;touch-action:none;
+  transition:background .25s ease,border-color .25s ease,transform .25s var(--ease-spring),box-shadow .25s ease;
+}
+.bench-player.drop-target {
+  border-color:var(--soon);
+  background:color-mix(in srgb, var(--soon) 22%, var(--card2));
+  transform:scale(1.03);
+  box-shadow:0 0 0 3px color-mix(in srgb, var(--soon) 35%, transparent);
 }
 .bench-player.swapped {
   animation:benchSwapFlash .65s var(--ease-spring) both;
@@ -869,12 +943,33 @@ body.theme-neon .game-pitch {
 }
 .bench-player img {
   width:40px;height:40px;flex-shrink:0;border-radius:50%;
-  object-fit:cover;border:2px solid var(--accent)
+  object-fit:cover;border:2px solid var(--accent);pointer-events:none;
 }
-.bench-name {font-size:11.5px;font-weight:900}
-.bench-role {margin-top:3px;color:var(--muted);font-size:10px;line-height:1.55}
+.bench-name {font-size:11.5px;font-weight:900;pointer-events:none}
+.bench-role {margin-top:3px;color:var(--muted);font-size:10px;line-height:1.55;pointer-events:none}
 
-/* مودال پروفایل بهینه‌شده برای گوشی (شبیه Bottom Sheet نرم در نمایشگرهای کوچک) */
+/* روح شناور برای کشیدن بازیکن ذخیره به داخل زمین */
+.drag-ghost {
+  position:fixed;
+  z-index:4000;
+  pointer-events:none;
+  transform:translate(-50%,-50%) scale(1.18) rotate(-3deg);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  filter:drop-shadow(0 14px 20px #000c);
+}
+.drag-ghost img {
+  width:46px;height:46px;border-radius:50%;object-fit:cover;
+  border:3px solid #ffd369;
+  box-shadow:0 0 0 6px #ffd36944,0 0 22px #ffd369aa;
+}
+.drag-ghost span {
+  margin-top:4px;padding:2px 7px;border-radius:6px;
+  background:#ffd369;color:#141414;font-size:9px;font-weight:900;
+}
+
+/* مودال پروفایل */
 .modal {
   position:fixed;inset:0;z-index:2000;display:none;align-items:flex-end;
   justify-content:center;padding:0;background:#0000;backdrop-filter:blur(0px);
@@ -1038,7 +1133,7 @@ footer {text-align:center;color:var(--muted);font-size:11px;padding:18px}
       <span class="action-icon">⚽</span>
       <span>
         <span class="action-title">ورود به زمین بازی</span>
-        <span class="action-desc">ترکیب دو تیم و بازیکنان ذخیره</span>
+        <span class="action-desc">ترکیب دو تیم، جابه‌جایی دستی و بازیکنان ذخیره</span>
       </span>
       <span class="action-arrow">←</span>
     </button>
@@ -1054,8 +1149,7 @@ footer {text-align:center;color:var(--muted);font-size:11px;padding:18px}
     </div>
 
     <p class="game-description">
-      برای دیدن مشخصات، روی بازیکن بزن. برای تعویض، ابتدا بازیکن ذخیره را انتخاب کن و بعد بازیکنی از داخل زمین را بزن.
-      می‌تونی چیدمان تیم‌ها رو تغییر بدی یا از تقسیم متعادل بر اساس پست استفاده کنی.
+      برای دیدن مشخصات روی بازیکن بزن. <strong>برای جابه‌جایی دستی، هر بازیکن را بگیر و در هر جای زمین بکش</strong> (اگر روی بازیکن دیگری رها کنی جایشان عوض می‌شود و اگر روی نیمکت ببری تعویض می‌شود).
     </p>
 
     <div class="game-controls">
@@ -1119,7 +1213,7 @@ footer {text-align:center;color:var(--muted);font-size:11px;padding:18px}
     </div>
 
     <div class="bench">
-      <div class="bench-title">🪑 بازیکنان ذخیره</div>
+      <div class="bench-title">🪑 بازیکنان ذخیره (می‌توانی روی بازیکن زمین بکشی یا ضربه بزنی)</div>
       <div class="bench-list" id="benchList"></div>
     </div>
   </section>
@@ -1214,7 +1308,7 @@ function normalize(value) {
   return String(value || "")
     .replace(/[ي]/g,"ی")
     .replace(/[ك]/g,"ک")
-    .replace(/[\u200c\sـ]/g,"")
+    .replace(/[‌\sـ]/g,"")
     .trim()
     .toLowerCase();
 }
@@ -1632,7 +1726,7 @@ document.querySelectorAll("[data-back]").forEach(button=>{
   button.addEventListener("click",()=>showPage("home"));
 });
 
-/* ترکیب فوتبال */
+/* ترکیب فوتبال و سیستم جابه‌جایی دستی */
 function shuffle(array) {
   const result=[...array];
   for(let i=result.length-1;i>0;i--) {
@@ -1681,36 +1775,23 @@ function buildBalancedSplit(sourcePeople) {
 let currentTeamA=[];
 let currentTeamB=[];
 let currentBench=[];
+let customPositions={};
 let selectedSubstitute=null;
 let recentlySwappedNames=new Set();
+let recentlyDroppedNames=new Set();
+let suppressNextClick=false;
 
-function buildGameTeams(modeOverride=null) {
-  const mode=modeOverride || $("balanceModeSelect").value;
-  recentlySwappedNames.clear();
+function spawnPitchRipple(xPercent, yPercent) {
+  if(prefersReducedMotion()) return;
+  const pitch=$("gamePitch");
+  if(!pitch) return;
 
-  if(mode==="balanced") {
-    const split=buildBalancedSplit(people);
-    currentTeamA=split.teamA;
-    currentTeamB=split.teamB;
-    currentBench=split.bench;
-  } else {
-    const shuffled=shuffle(people);
-    currentTeamA=shuffled.slice(0,6);
-    currentTeamB=shuffled.slice(6,12);
-    currentBench=shuffled.slice(12);
-  }
-
-  selectedSubstitute=null;
-  renderPitch();
-  renderBench();
-  updateTeamSummaries();
-}
-
-function updateTeamSummaries() {
-  const gkA=currentTeamA.filter(p=>getRoleCategory(p)==="gk").length;
-  const gkB=currentTeamB.filter(p=>getRoleCategory(p)==="gk").length;
-  $("team1Summary").textContent=`${currentTeamA.length} بازیکن · ${gkA} گلر`;
-  $("team2Summary").textContent=`${currentTeamB.length} بازیکن · ${gkB} گلر`;
+  const ripple=document.createElement("div");
+  ripple.className="drop-ripple";
+  ripple.style.left=xPercent+"%";
+  ripple.style.top=yPercent+"%";
+  pitch.appendChild(ripple);
+  setTimeout(()=>ripple.remove(),760);
 }
 
 function getFormationPositions(formation) {
@@ -1753,7 +1834,117 @@ function getFormationPositions(formation) {
   return {positionsA,positionsB};
 }
 
-function renderPitch() {
+function resetCustomPositionsToFormation() {
+  const formation=$("formationSelect").value;
+  const {positionsA,positionsB}=getFormationPositions(formation);
+  customPositions={};
+
+  currentTeamA.forEach((p,i)=>{
+    if(p && positionsA[i]) customPositions[p.name]={...positionsA[i]};
+  });
+  currentTeamB.forEach((p,i)=>{
+    if(p && positionsB[i]) customPositions[p.name]={...positionsB[i]};
+  });
+}
+
+function buildGameTeams(modeOverride=null) {
+  const mode=modeOverride || $("balanceModeSelect").value;
+  recentlySwappedNames.clear();
+  recentlyDroppedNames.clear();
+
+  if(mode==="balanced") {
+    const split=buildBalancedSplit(people);
+    currentTeamA=split.teamA;
+    currentTeamB=split.teamB;
+    currentBench=split.bench;
+  } else {
+    const shuffled=shuffle(people);
+    currentTeamA=shuffled.slice(0,6);
+    currentTeamB=shuffled.slice(6,12);
+    currentBench=shuffled.slice(12);
+  }
+
+  resetCustomPositionsToFormation();
+  selectedSubstitute=null;
+  renderPitch(true);
+  renderBench();
+  updateTeamSummaries();
+}
+
+function updateTeamSummaries() {
+  const gkA=currentTeamA.filter(p=>getRoleCategory(p)==="gk").length;
+  const gkB=currentTeamB.filter(p=>getRoleCategory(p)==="gk").length;
+  $("team1Summary").textContent=`${currentTeamA.length} بازیکن · ${gkA} گلر`;
+  $("team2Summary").textContent=`${currentTeamB.length} بازیکن · ${gkB} گلر`;
+}
+
+function swapTwoFieldPlayers(name1, name2) {
+  if(!name1 || !name2 || name1===name2) return;
+
+  const aIdx1=currentTeamA.findIndex(p=>p.name===name1);
+  const bIdx1=currentTeamB.findIndex(p=>p.name===name1);
+  const aIdx2=currentTeamA.findIndex(p=>p.name===name2);
+  const bIdx2=currentTeamB.findIndex(p=>p.name===name2);
+
+  const p1=findPerson(name1);
+  const p2=findPerson(name2);
+  if(!p1 || !p2) return;
+
+  const pos1={...(customPositions[name1] || {x:50,y:50,role:"بازیکن"})};
+  const pos2={...(customPositions[name2] || {x:50,y:50,role:"بازیکن"})};
+
+  if(aIdx1>=0) currentTeamA[aIdx1]=p2;
+  else if(bIdx1>=0) currentTeamB[bIdx1]=p2;
+
+  if(aIdx2>=0) currentTeamA[aIdx2]=p1;
+  else if(bIdx2>=0) currentTeamB[bIdx2]=p1;
+
+  customPositions[name1]={x:pos2.x,y:pos2.y,role:pos2.role};
+  customPositions[name2]={x:pos1.x,y:pos1.y,role:pos1.role};
+
+  recentlySwappedNames=new Set([name1,name2]);
+  spawnPitchRipple(pos1.x,pos1.y);
+  spawnPitchRipple(pos2.x,pos2.y);
+
+  renderPitch(false);
+  updateTeamSummaries();
+
+  setTimeout(()=>{recentlySwappedNames.clear();},750);
+}
+
+function substitutePlayers(benchName, fieldName) {
+  const sub=findPerson(benchName);
+  const outgoing=findPerson(fieldName);
+  if(!sub || !outgoing) return;
+
+  const aIndex=currentTeamA.findIndex(p=>p.name===outgoing.name);
+  const bIndex=currentTeamB.findIndex(p=>p.name===outgoing.name);
+  const benchIndex=currentBench.findIndex(p=>p.name===sub.name);
+
+  if(benchIndex<0) return;
+
+  const prevPos={...(customPositions[outgoing.name] || {x:50,y:50,role:"بازیکن"})};
+
+  if(aIndex>=0) currentTeamA[aIndex]=sub;
+  else if(bIndex>=0) currentTeamB[bIndex]=sub;
+  else return;
+
+  currentBench[benchIndex]=outgoing;
+  delete customPositions[outgoing.name];
+  customPositions[sub.name]=prevPos;
+
+  recentlySwappedNames=new Set([sub.name,outgoing.name]);
+  selectedSubstitute=null;
+
+  spawnPitchRipple(prevPos.x,prevPos.y);
+  renderPitch(false);
+  renderBench();
+  updateTeamSummaries();
+
+  setTimeout(()=>{recentlySwappedNames.clear();},750);
+}
+
+function renderPitch(withEnterAnim=false) {
   const pitch=$("gamePitch");
   pitch.querySelectorAll(".game-player").forEach(el=>el.remove());
 
@@ -1761,16 +1952,34 @@ function renderPitch() {
   const {positionsA,positionsB}=getFormationPositions(formation);
 
   const lineup=[
-    ...currentTeamA.map((p,i)=>({p,pos:positionsA[i],team:"تیم ۱",teamClass:"team-1"})),
-    ...currentTeamB.map((p,i)=>({p,pos:positionsB[i],team:"تیم ۲",teamClass:"team-2"}))
+    ...currentTeamA.map((p,i)=>({
+      p,
+      pos:customPositions[p.name] || positionsA[i],
+      team:"تیم ۱",
+      teamClass:"team-1"
+    })),
+    ...currentTeamB.map((p,i)=>({
+      p,
+      pos:customPositions[p.name] || positionsB[i],
+      team:"تیم ۲",
+      teamClass:"team-2"
+    }))
   ];
 
   lineup.forEach(({p,pos,team,teamClass},index)=>{
     if(!p||!pos)return;
 
     const isSwapped=recentlySwappedNames.has(p.name);
+    const isDropped=recentlyDroppedNames.has(p.name);
     const player=document.createElement("div");
-    player.className=`game-player ${teamClass} ${isSwapped?"swapped":""}`;
+    player.className=[
+      "game-player",
+      teamClass,
+      withEnterAnim ? "" : "no-enter-anim",
+      isSwapped ? "swapped" : "",
+      isDropped ? "just-dropped" : ""
+    ].filter(Boolean).join(" ");
+
     player.style.setProperty("--player-index",index);
     player.dataset.gamePlayer=p.name;
     player.dataset.person=p.name;
@@ -1783,7 +1992,7 @@ function renderPitch() {
       <div class="game-player-role">${team} · ${pos.role}</div>
     `;
 
-    player.title=`${team} - ${pos.role}`;
+    player.title=`${team} - ${pos.role} (برای جابه‌جایی بکش)`;
     pitch.appendChild(player);
   });
 }
@@ -1799,7 +2008,7 @@ function renderBench() {
           <div>
             <div class="bench-name">${escapeHTML(p.name)}</div>
             <div class="bench-role">
-              ${selectedSubstitute===p.name?"انتخاب شد؛ بازیکن زمین را بزن":"برای تعویض انتخاب کن"}
+              ${selectedSubstitute===p.name?"انتخاب شد؛ بازیکن زمین را بزن":"بکش روی بازیکن زمین یا ضربه بزن"}
             </div>
           </div>
         </div>
@@ -1810,6 +2019,200 @@ function renderBench() {
       </div>`;
 }
 
+/* منطق کشیدن و رها کردن (Drag & Drop لمسی و ماوس) */
+let dragState=null;
+
+function clearDropHighlights() {
+  document.querySelectorAll(".drop-target").forEach(el=>el.classList.remove("drop-target"));
+}
+
+function findHoveredFieldPlayer(clientX, clientY, ignoreName) {
+  const players=[...document.querySelectorAll("#gamePitch .game-player")];
+  let best=null;
+  let bestDist=36;
+
+  players.forEach(el=>{
+    const name=el.dataset.gamePlayer;
+    if(name===ignoreName) return;
+    const rect=el.getBoundingClientRect();
+    const cx=rect.left + rect.width/2;
+    const cy=rect.top + rect.height/2;
+    const dist=Math.hypot(clientX-cx, clientY-cy);
+    if(dist<bestDist) {
+      bestDist=dist;
+      best=el;
+    }
+  });
+
+  return best;
+}
+
+function findHoveredBenchPlayer(clientX, clientY) {
+  const cards=[...document.querySelectorAll("#benchList .bench-player")];
+  for(const card of cards) {
+    const rect=card.getBoundingClientRect();
+    if(clientX>=rect.left && clientX<=rect.right && clientY>=rect.top && clientY<=rect.bottom) {
+      return card;
+    }
+  }
+  return null;
+}
+
+document.addEventListener("pointerdown",event=>{
+  if(event.button!==undefined && event.button!==0) return;
+
+  const fieldEl=event.target.closest("#gamePitch .game-player");
+  const benchEl=event.target.closest("#benchList .bench-player");
+
+  if(fieldEl) {
+    dragState={
+      type:"field",
+      name:fieldEl.dataset.gamePlayer,
+      element:fieldEl,
+      startX:event.clientX,
+      startY:event.clientY,
+      lastX:event.clientX,
+      lastY:event.clientY,
+      moved:false,
+      pointerId:event.pointerId
+    };
+  } else if(benchEl) {
+    const person=findPerson(benchEl.dataset.substitute);
+    if(!person) return;
+    dragState={
+      type:"bench",
+      name:person.name,
+      person,
+      element:benchEl,
+      ghost:null,
+      startX:event.clientX,
+      startY:event.clientY,
+      lastX:event.clientX,
+      lastY:event.clientY,
+      moved:false,
+      pointerId:event.pointerId
+    };
+  }
+});
+
+window.addEventListener("pointermove",event=>{
+  if(!dragState || event.pointerId!==dragState.pointerId) return;
+
+  const clientX=Number.isFinite(event.clientX) && event.clientX!==0 ? event.clientX : dragState.lastX;
+  const clientY=Number.isFinite(event.clientY) && event.clientY!==0 ? event.clientY : dragState.lastY;
+  dragState.lastX=clientX;
+  dragState.lastY=clientY;
+
+  const dx=clientX - dragState.startX;
+  const dy=clientY - dragState.startY;
+
+  if(!dragState.moved) {
+    if(Math.hypot(dx,dy) < 7) return;
+    dragState.moved=true;
+    clearDropHighlights();
+
+    if(dragState.type==="field") {
+      dragState.element.classList.add("is-dragging");
+    } else if(dragState.type==="bench") {
+      const ghost=document.createElement("div");
+      ghost.className="drag-ghost";
+      ghost.innerHTML=`${imageHTML(dragState.person)}<span>${escapeHTML(dragState.person.name)}</span>`;
+      document.body.appendChild(ghost);
+      dragState.ghost=ghost;
+    }
+  }
+
+  clearDropHighlights();
+
+  if(dragState.type==="field") {
+    const pitch=$("gamePitch");
+    const rect=pitch.getBoundingClientRect();
+    const xPct=Math.max(12,Math.min(88,((clientX - rect.left)/rect.width)*100));
+    const yPct=Math.max(10,Math.min(90,((clientY - rect.top)/rect.height)*100));
+
+    dragState.currentX=xPct;
+    dragState.currentY=yPct;
+    dragState.element.style.left=xPct+"%";
+    dragState.element.style.top=yPct+"%";
+
+    const hoveredField=findHoveredFieldPlayer(clientX,clientY,dragState.name);
+    if(hoveredField) {
+      hoveredField.classList.add("drop-target");
+    } else {
+      const hoveredBench=findHoveredBenchPlayer(clientX,clientY);
+      if(hoveredBench) hoveredBench.classList.add("drop-target");
+    }
+  } else if(dragState.type==="bench" && dragState.ghost) {
+    dragState.ghost.style.left=clientX+"px";
+    dragState.ghost.style.top=clientY+"px";
+
+    const hoveredField=findHoveredFieldPlayer(clientX,clientY,null);
+    if(hoveredField) hoveredField.classList.add("drop-target");
+  }
+});
+
+function finishPointerDrag(event) {
+  if(!dragState || event.pointerId!==dragState.pointerId) return;
+
+  const state=dragState;
+  dragState=null;
+  clearDropHighlights();
+
+  if(state.ghost) state.ghost.remove();
+  if(state.type==="field" && state.element) {
+    state.element.classList.remove("is-dragging");
+  }
+
+  if(!state.moved) return;
+
+  const endX=Number.isFinite(event.clientX) && event.clientX!==0 ? event.clientX : state.lastX;
+  const endY=Number.isFinite(event.clientY) && event.clientY!==0 ? event.clientY : state.lastY;
+
+  suppressNextClick=true;
+  setTimeout(()=>{suppressNextClick=false;},60);
+
+  if(state.type==="field") {
+    const hoveredField=findHoveredFieldPlayer(endX,endY,state.name);
+    if(hoveredField) {
+      swapTwoFieldPlayers(state.name, hoveredField.dataset.gamePlayer);
+      return;
+    }
+
+    const hoveredBench=findHoveredBenchPlayer(endX,endY);
+    if(hoveredBench) {
+      substitutePlayers(hoveredBench.dataset.substitute, state.name);
+      return;
+    }
+
+    const pitch=$("gamePitch");
+    const rect=pitch.getBoundingClientRect();
+    const xPct=state.currentX ?? Math.max(12,Math.min(88,((endX - rect.left)/rect.width)*100));
+    const yPct=state.currentY ?? Math.max(10,Math.min(90,((endY - rect.top)/rect.height)*100));
+    const prevRole=customPositions[state.name]?.role || "بازیکن";
+
+    customPositions[state.name]={x:xPct,y:yPct,role:prevRole};
+    state.element.style.left=xPct+"%";
+    state.element.style.top=yPct+"%";
+
+    state.element.classList.remove("just-dropped");
+    void state.element.offsetWidth;
+    state.element.classList.add("just-dropped");
+    spawnPitchRipple(xPct,yPct);
+
+    setTimeout(()=>{
+      state.element?.classList?.remove("just-dropped");
+    },700);
+  } else if(state.type==="bench") {
+    const hoveredField=findHoveredFieldPlayer(endX,endY,null);
+    if(hoveredField) {
+      substitutePlayers(state.name, hoveredField.dataset.gamePlayer);
+    }
+  }
+}
+
+window.addEventListener("pointerup",finishPointerDrag);
+window.addEventListener("pointercancel",finishPointerDrag);
+
 $("shuffleTeams").addEventListener("click",()=>buildGameTeams());
 $("smartBalanceBtn").addEventListener("click",()=>{
   $("balanceModeSelect").value="balanced";
@@ -1817,12 +2220,16 @@ $("smartBalanceBtn").addEventListener("click",()=>{
 });
 $("formationSelect").addEventListener("change",()=>{
   recentlySwappedNames.clear();
-  renderPitch();
+  recentlyDroppedNames.clear();
+  resetCustomPositionsToFormation();
+  renderPitch(true);
 });
 $("balanceModeSelect").addEventListener("change",()=>buildGameTeams());
 
 /* تعامل‌ها */
 document.addEventListener("click",event=>{
+  if(suppressNextClick) return;
+
   const birthdayRow=event.target.closest("[data-birthday]");
 
   if(birthdayRow) {
@@ -1844,31 +2251,7 @@ document.addEventListener("click",event=>{
   const fieldElement=event.target.closest("[data-game-player]");
 
   if(fieldElement&&selectedSubstitute) {
-    const sub=findPerson(selectedSubstitute);
-    const outgoing=findPerson(fieldElement.dataset.gamePlayer);
-    if(!sub||!outgoing)return;
-
-    const aIndex=currentTeamA.findIndex(p=>p.name===outgoing.name);
-    const bIndex=currentTeamB.findIndex(p=>p.name===outgoing.name);
-    const benchIndex=currentBench.findIndex(p=>p.name===sub.name);
-
-    if(benchIndex<0)return;
-
-    if(aIndex>=0)currentTeamA[aIndex]=sub;
-    else if(bIndex>=0)currentTeamB[bIndex]=sub;
-    else return;
-
-    currentBench[benchIndex]=outgoing;
-    recentlySwappedNames=new Set([sub.name,outgoing.name]);
-    selectedSubstitute=null;
-
-    renderPitch();
-    renderBench();
-    updateTeamSummaries();
-
-    setTimeout(()=>{
-      recentlySwappedNames.clear();
-    },750);
+    substitutePlayers(selectedSubstitute, fieldElement.dataset.gamePlayer);
     return;
   }
 
