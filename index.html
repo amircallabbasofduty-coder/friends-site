@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07101d">
-<title>رفاقت جاویدان</title>
+<title>مَدار | MADAR</title>
 
 <style>
 :root {
-  --bg:#07101d;
+  --bg:#080b1b;
   --bg2:#0d1726;
-  --glow1:#2c7cff26;
-  --glow2:#36d17c1f;
+  --glow1:#8275ff30;
+  --glow2:#35c9e51c;
   --card:#111c2be6;
   --card2:#142336f2;
   --glass-shine:#ffffff26;
@@ -19,8 +19,8 @@
   --muted:#b4becd;
   --border:#ffffff30;
   --border-strong:#5eead466;
-  --accent:#36d17c;
-  --accent2:#1fa463;
+  --accent:#a18bff;
+  --accent2:#7564e8;
   --danger:#ff4058;
   --team1:#36d17c;
   --team2:#20a9ff;
@@ -157,54 +157,47 @@ button,input,select {font:inherit}
 button,select,[role="button"] {cursor:pointer;touch-action:manipulation}
 
 #preloader {
-  position:fixed;inset:0;z-index:5000;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
-  background:
-    radial-gradient(circle at 50% 35%,color-mix(in srgb, var(--accent) 18%, transparent),transparent 52%),
-    linear-gradient(145deg,var(--bg),var(--bg2));
-  backdrop-filter:blur(18px);
-  transition:opacity .5s var(--ease-smooth),visibility .5s var(--ease-smooth),transform .6s var(--ease-smooth);
+  position:fixed;inset:0;z-index:5000;isolation:isolate;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;
+  background:radial-gradient(ellipse at 50% 44%,color-mix(in srgb,var(--accent) 20%,transparent),transparent 34%),radial-gradient(circle at 15% 15%,#3155a52b,transparent 35%),radial-gradient(circle at 85% 85%,#9b5de52b,transparent 38%),linear-gradient(145deg,#050817,#0a1428 55%,#09091d);
+  transition:opacity .8s var(--ease-smooth),visibility .8s var(--ease-smooth),transform .9s var(--ease-smooth),filter .8s var(--ease-smooth);
 }
-#preloader.done {
-  opacity:0;visibility:hidden;transform:scale(1.03);pointer-events:none;
-}
-.loader-ring {
-  position:relative;width:74px;height:74px;border-radius:22px;
-  display:grid;place-items:center;
-  background:var(--card);border:1.5px solid var(--border);
-  box-shadow:var(--shadow),0 0 26px color-mix(in srgb, var(--accent) 28%, transparent);
-}
-.loader-ring::before {
-  content:"";position:absolute;inset:-4px;border-radius:25px;
-  background:conic-gradient(from 0deg,var(--accent),var(--team2),transparent 72%);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-  -webkit-mask-composite:xor;mask-composite:exclude;
-  padding:2px;
-  animation:loaderSpin 1.25s linear infinite;
-}
-.loader-ball {
-  font-size:30px;
-  animation:loaderBounce 1.1s var(--ease-spring) infinite;
-}
-@keyframes loaderSpin {to{transform:rotate(360deg)}}
-@keyframes loaderBounce {
-  0%,100%{transform:scale(1) rotate(0)}
-  50%{transform:scale(1.14) rotate(-12deg)}
-}
-.loader-title {font-size:17px;font-weight:900}
-.loader-bar {
-  width:144px;height:4px;border-radius:999px;overflow:hidden;
-  background:color-mix(in srgb, var(--text) 14%, transparent);
-}
-.loader-bar-fill {
-  height:100%;width:45%;border-radius:999px;
-  background:linear-gradient(90deg,var(--accent),var(--team2));
-  animation:loaderSlide 1.15s var(--ease-smooth) infinite alternate;
-}
-@keyframes loaderSlide {
-  from{transform:translateX(75%)}
-  to{transform:translateX(-45%)}
-}
+#preloader::before,#preloader::after{content:"";position:absolute;inset:-35%;z-index:-1;pointer-events:none;border-radius:50%;}
+#preloader::before{background:conic-gradient(from 0deg,transparent 0 28%,#8b7bff12 34%,transparent 42% 60%,#42d9ff12 68%,transparent 76%);animation:universeRotate 24s linear infinite;}
+#preloader::after{inset:0;border-radius:0;background-image:radial-gradient(1px 1px at 8% 18%,#fff 99%,transparent),radial-gradient(2px 2px at 22% 73%,#b9c9ff 99%,transparent),radial-gradient(1px 1px at 36% 31%,#fff 99%,transparent),radial-gradient(2px 2px at 61% 16%,#c9baff 99%,transparent),radial-gradient(1px 1px at 77% 62%,#fff 99%,transparent),radial-gradient(2px 2px at 91% 28%,#8ceaff 99%,transparent),radial-gradient(1px 1px at 49% 88%,#fff 99%,transparent),radial-gradient(1px 1px at 13% 91%,#9ceaff 99%,transparent);background-size:100% 100%;animation:starTwinkle 3s ease-in-out infinite alternate;}
+#preloader.done{opacity:0;visibility:hidden;transform:scale(1.12);filter:blur(12px);pointer-events:none;}
+.loader-universe{position:absolute;width:min(78vw,390px);aspect-ratio:1;display:grid;place-items:center;pointer-events:none;}
+.loader-orbit{position:absolute;border:1px solid #a99cff38;border-radius:50%;box-shadow:0 0 18px #8275ff12,inset 0 0 18px #8275ff0b;}
+.loader-orbit.one{width:62%;height:62%;transform:rotate(-28deg) scaleY(.42);animation:orbitSpin 7s linear infinite;}
+.loader-orbit.two{width:83%;height:83%;transform:rotate(58deg) scaleY(.38);border-color:#57dfff42;animation:orbitSpinReverse 11s linear infinite;}
+.loader-orbit.three{width:100%;height:100%;transform:rotate(-65deg) scaleY(.29);border-style:dashed;border-color:#c3a6ff35;animation:orbitSpin 19s linear infinite;}
+.loader-orbit::after{content:"";position:absolute;width:8px;height:8px;top:50%;left:-4px;border-radius:50%;background:#a99cff;box-shadow:0 0 12px 4px #a99cff99;}
+.loader-orbit.two::after{width:6px;height:6px;background:#67e8f9;box-shadow:0 0 14px 5px #67e8f988;}
+.loader-core{position:relative;width:112px;height:112px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#9e91ff27,#111b37a8 62%,transparent 70%);animation:coreFloat 3s ease-in-out infinite;}
+.loader-core::before,.loader-core::after{content:"";position:absolute;inset:4px;border-radius:50%;border:1px solid #a99cff55;animation:corePulse 2.4s ease-out infinite;}
+.loader-core::after{inset:-9px;animation-delay:1.2s;border-color:#65dffb45;}
+.loader-ring{position:relative;width:76px;height:76px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(145deg,#1d2b4be8,#10182de8);border:1px solid #ffffff42;box-shadow:0 0 25px #8b7bff45,0 0 70px #6b63ff2b,inset 0 1px 12px #ffffff18;transform:rotate(-8deg);}
+.loader-ring::before{content:"";position:absolute;inset:-4px;border-radius:27px;background:conic-gradient(from 0deg,#a18bff,#55e5ff,#fff,#a18bff);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;padding:2px;animation:loaderSpin 2s linear infinite;}
+.loader-ball{font-size:35px;color:#fff;text-shadow:0 0 10px #fff,0 0 24px #a18bff,0 0 42px #55e5ff;animation:loaderBounce 1.7s ease-in-out infinite;}
+.loader-title{margin-top:142px;font-size:23px;font-weight:1000;letter-spacing:2px;color:#fff;text-shadow:0 0 12px #a18bff,0 0 30px #7564e8;animation:titleGlow 2.2s ease-in-out infinite alternate;}
+.loader-subtitle{font-size:11px;color:#c5cce6;letter-spacing:1.5px;opacity:.85;animation:subtitleFade 2.5s ease-in-out infinite;}
+.loader-progress-wrap{width:min(230px,65vw);margin-top:5px;}
+.loader-bar{height:5px;border-radius:99px;overflow:hidden;background:#ffffff1c;box-shadow:0 0 14px #8b7bff22;}
+.loader-bar-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#7564e8,#55e5ff,#fff);box-shadow:0 0 12px #55e5ff99;transition:width .25s ease;}
+.loader-meta{display:flex;justify-content:space-between;margin-top:8px;color:#aebbd7;font-size:10px;}
+.loader-percent{font-variant-numeric:tabular-nums;color:#e5e7ff;font-weight:800;}
+.loader-spark{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 10px 3px #8b7bff;animation:sparkDrift 5s ease-in-out infinite;}
+.loader-spark.s1{top:22%;left:18%;}.loader-spark.s2{top:31%;right:17%;animation-delay:-1.7s}.loader-spark.s3{bottom:22%;left:28%;animation-delay:-3.1s}.loader-spark.s4{bottom:30%;right:25%;animation-delay:-.8s}
+@keyframes loaderSpin{to{transform:rotate(360deg)}}
+@keyframes loaderBounce{0%,100%{transform:scale(.92) rotate(-8deg)}50%{transform:scale(1.12) rotate(8deg)}}
+@keyframes universeRotate{to{transform:rotate(360deg)}}
+@keyframes orbitSpin{to{rotate:360deg}}@keyframes orbitSpinReverse{to{rotate:-360deg}}
+@keyframes starTwinkle{from{opacity:.42;transform:scale(1)}to{opacity:1;transform:scale(1.025)}}
+@keyframes coreFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes corePulse{0%{transform:scale(.82);opacity:.8}100%{transform:scale(1.5);opacity:0}}
+@keyframes titleGlow{from{filter:brightness(.85)}to{filter:brightness(1.35)}}
+@keyframes subtitleFade{0%,100%{opacity:.45}50%{opacity:1}}
+@keyframes sparkDrift{0%,100%{transform:translate(0,0) scale(.7);opacity:.35}50%{transform:translate(13px,-18px) scale(1.5);opacity:1}}
 
 .page-transition-veil {
   position:fixed;inset:0;z-index:1500;pointer-events:none;
@@ -242,7 +235,9 @@ header {
   0%,100%{transform:translateY(0)}
   50%{transform:translateY(-4px)}
 }
-h1 {margin:0;font-size:clamp(25px,6.5vw,38px);font-weight:900}
+h1 {margin:0;font-size:clamp(25px,6.5vw,38px);font-weight:900;letter-spacing:.2px}
+.brand-latin {display:inline-block;margin-right:5px;font:700 .48em Arial,sans-serif;letter-spacing:3px;color:var(--accent);vertical-align:middle}
+.footer-brand {color:var(--accent);letter-spacing:1px}
 body.theme-neon h1 {
   text-shadow:0 0 18px #00f5d466,0 0 32px #ff2a8544;
 }
@@ -1061,19 +1056,24 @@ footer {text-align:center;color:var(--muted);font-size:11px;padding:18px}
 }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
-  #preloader {display:none!important}
+  #preloader .loader-orbit,#preloader .loader-ball,#preloader .loader-spark {animation-duration:8s!important}
 }
 </style>
 </head>
 
 <body>
 <div id="preloader" aria-hidden="true">
-  <div class="loader-ring">
-    <span class="loader-ball">⚽</span>
+  <span class="loader-spark s1"></span><span class="loader-spark s2"></span>
+  <span class="loader-spark s3"></span><span class="loader-spark s4"></span>
+  <div class="loader-universe">
+    <div class="loader-orbit one"></div><div class="loader-orbit two"></div><div class="loader-orbit three"></div>
+    <div class="loader-core"><div class="loader-ring"><span class="loader-ball">✦</span></div></div>
   </div>
-  <div class="loader-title">رفاقت جاویدان</div>
-  <div class="loader-bar">
-    <div class="loader-bar-fill"></div>
+  <div class="loader-title">مَدار | MADAR</div>
+  <div class="loader-subtitle">هرکس یک ستاره، همه در یک مدار</div>
+  <div class="loader-progress-wrap">
+    <div class="loader-bar"><div class="loader-bar-fill" id="loaderProgressFill"></div></div>
+    <div class="loader-meta"><span>در حال آماده‌سازی مدار...</span><span class="loader-percent" id="loaderPercent">۰٪</span></div>
   </div>
 </div>
 
@@ -1086,9 +1086,16 @@ footer {text-align:center;color:var(--muted);font-size:11px;padding:18px}
 
 <header>
   <div class="header-box">
-    <div class="logo">⚽</div>
-    <h1>رفاقت جاویدان</h1>
-    <div class="subtitle">معرفی بچه‌ها، رفاقت و فوتبال</div>
+    <div class="logo" aria-label="نشان مَدار">
+      <svg viewBox="0 0 64 64" role="img" aria-hidden="true">
+        <ellipse cx="32" cy="32" rx="25" ry="11" transform="rotate(-35 32 32)" fill="none" stroke="currentColor" stroke-width="2.4" opacity=".9"/>
+        <ellipse cx="32" cy="32" rx="25" ry="11" transform="rotate(48 32 32)" fill="none" stroke="currentColor" stroke-width="1.7" opacity=".55"/>
+        <path d="M32 10.5 37.2 25.8 53 31.5 37.2 37.2 32 53.5 26.8 37.2 11 31.5 26.8 25.8Z" fill="#fff" stroke="#fff" stroke-linejoin="round" stroke-width="1.2"/>
+        <circle cx="52" cy="14" r="3" fill="#f7cf79"/>
+      </svg>
+    </div>
+    <h1>مَدار <span class="brand-latin">MADAR</span></h1>
+    <div class="subtitle">هرکس یک ستاره، همه در یک مدار</div>
   </div>
 </header>
 
@@ -1274,7 +1281,7 @@ footer {text-align:center;color:var(--muted);font-size:11px;padding:18px}
   </section>
 </main>
 
-<footer>رفاقت جاویدان · رفاقت تا همیشه ⚽</footer>
+<footer><strong class="footer-brand">مَدار | MADAR</strong><br>هرکس یک ستاره، همه در یک مدار ✦</footer>
 
 <div class="modal" id="profileModal">
   <div class="modal-box">
@@ -1502,7 +1509,7 @@ function getBirthdayCelebrationState(person,reference=new Date()) {
       const label=diffDays===0
         ? "امروز تولدشه 🎉"
         : `${diffDays} روز از تولدش گذشته 🎂`;
-      const wish=`🎉 تولدت مبارک ${person.name}! رفاقت جاویدان تا همیشه ⚽`;
+      const wish=`🎉 تولدت مبارک ${person.name}! همیشه در مدار رفاقت ✦`;
       return {isCelebrating:true,daysSince:diffDays,label,wish};
     }
   }
@@ -2352,7 +2359,7 @@ $("profileModal").addEventListener("click",event=>{
 });
 
 const themes = [
-  {id:"dark",className:"",icon:"☀️",name:"شب کلاسیک",meta:"#07101d"},
+  {id:"dark",className:"",icon:"✦",name:"مدار شب",meta:"#080b1b"},
   {id:"light",className:"theme-light",icon:"🌙",name:"روز روشن",meta:"#eef3f8"},
   {id:"neon",className:"theme-neon",icon:"🎮",name:"نئونی گیمینگ",meta:"#070312"},
   {id:"green",className:"theme-green",icon:"🌿",name:"چمن فوتبال",meta:"#051811"},
@@ -2404,16 +2411,34 @@ $("themeToggle").addEventListener("click",()=>{
 renderPeople();
 renderBirthdays();
 
+let loaderProgress = 0;
+let loaderPageReady = false;
+const loaderFill = $("loaderProgressFill");
+const loaderPercent = $("loaderPercent");
+function setLoaderProgress(value) {
+  loaderProgress = Math.max(0, Math.min(100, value));
+  if(loaderFill) loaderFill.style.width = loaderProgress + "%";
+  if(loaderPercent) loaderPercent.textContent = Math.round(loaderProgress).toLocaleString("fa-IR") + "٪";
+}
+const loaderProgressTimer = setInterval(() => {
+  if(loaderPageReady) {
+    setLoaderProgress(100);
+    clearInterval(loaderProgressTimer);
+    setTimeout(hidePreloader, 520);
+  } else if(loaderProgress < 88) {
+    setLoaderProgress(Math.min(88, loaderProgress + Math.max(1, (88-loaderProgress)*.13)));
+  }
+}, 75);
 function hidePreloader() {
   const preloader = $("preloader");
   if(!preloader || preloader.classList.contains("done")) return;
   preloader.classList.add("done");
 }
-
 window.addEventListener("load", () => {
-  setTimeout(hidePreloader, 360);
+  loaderPageReady = true;
 });
-setTimeout(hidePreloader, 1100);
+// Fallback for local files or browsers that delay the load event.
+setTimeout(() => { loaderPageReady = true; }, 2200);
 
 setInterval(()=>{
   tickBirthdayCounters();
