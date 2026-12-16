@@ -166,6 +166,30 @@ button,select,[role="button"] {cursor:pointer;touch-action:manipulation}
 #preloader::before{background:conic-gradient(from 0deg,transparent 0 28%,#8b7bff12 34%,transparent 42% 60%,#42d9ff12 68%,transparent 76%);animation:universeRotate 24s linear infinite;}
 #preloader::after{inset:0;border-radius:0;background-image:radial-gradient(1px 1px at 8% 18%,#fff 99%,transparent),radial-gradient(2px 2px at 22% 73%,#b9c9ff 99%,transparent),radial-gradient(1px 1px at 36% 31%,#fff 99%,transparent),radial-gradient(2px 2px at 61% 16%,#c9baff 99%,transparent),radial-gradient(1px 1px at 77% 62%,#fff 99%,transparent),radial-gradient(2px 2px at 91% 28%,#8ceaff 99%,transparent),radial-gradient(1px 1px at 49% 88%,#fff 99%,transparent),radial-gradient(1px 1px at 13% 91%,#9ceaff 99%,transparent);background-size:100% 100%;animation:starTwinkle 3s ease-in-out infinite alternate;}
 #preloader.done{opacity:0;visibility:hidden;transform:scale(1.12);filter:blur(12px);pointer-events:none;}
+/* Mobile-first cinematic loading */
+#preloader{min-height:100svh;padding:env(safe-area-inset-top) 18px env(safe-area-inset-bottom);box-sizing:border-box;}
+.loader-universe{width:min(88vw,430px);}
+.loader-orbit.four{width:112%;height:112%;transform:rotate(24deg) scaleY(.22);border:1px dotted #62e8ff48;animation:orbitSpinReverse 27s linear infinite;}
+.loader-orbit.five{width:124%;height:124%;transform:rotate(-18deg) scaleY(.16);border-color:#a18bff25;animation:orbitSpin 34s linear infinite;}
+.loader-orbit.four::after,.loader-orbit.five::after{width:5px;height:5px;background:#fff;box-shadow:0 0 15px 5px #7ceaffaa;}
+.loader-comet{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 9px 3px #8ceaff;animation:cometTravel 4.8s linear infinite;}
+.loader-comet.c1{top:12%;left:18%;}.loader-comet.c2{top:72%;right:14%;animation-delay:-1.6s}.loader-comet.c3{bottom:13%;left:68%;animation-delay:-3.2s}
+.loader-caption{margin-top:2px;color:#8f9dbd;font-size:9px;letter-spacing:2px;opacity:.72;animation:subtitleFade 3s ease-in-out infinite;}
+@keyframes cometTravel{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:1}80%{opacity:.9}100%{transform:translate(52px,-42px) scale(1.7);opacity:0}}
+@media(max-width:600px){
+  #preloader{gap:17px;background:radial-gradient(ellipse at 50% 42%,#6557d52b,transparent 42%),radial-gradient(circle at 8% 12%,#3155a53b,transparent 36%),radial-gradient(circle at 92% 88%,#9b5de535,transparent 42%),linear-gradient(155deg,#030613,#09152c 54%,#080719);}
+  .loader-universe{width:min(92vw,410px);}
+  .loader-core{width:clamp(94px,27vw,122px);}
+  .loader-ring{width:clamp(66px,19vw,84px);height:clamp(66px,19vw,84px);border-radius:23px;}
+  .loader-title{margin-top:clamp(128px,38vw,160px);font-size:clamp(22px,6vw,27px);letter-spacing:1.5px;}
+  .loader-subtitle{font-size:10px;letter-spacing:1px;text-align:center;}
+  .loader-progress-wrap{width:min(74vw,290px);margin-top:8px;}
+  .loader-bar{height:6px;}
+  .loader-meta{font-size:10px;margin-top:10px;}
+  .loader-spark{width:5px;height:5px;}
+}
+@media(max-height:700px) and (max-width:600px){.loader-universe{width:min(72vw,330px)}.loader-title{margin-top:112px}.loader-subtitle{font-size:9px}}
+
 .loader-universe{position:absolute;width:min(78vw,390px);aspect-ratio:1;display:grid;place-items:center;pointer-events:none;}
 .loader-orbit{position:absolute;border:1px solid #a99cff38;border-radius:50%;box-shadow:0 0 18px #8275ff12,inset 0 0 18px #8275ff0b;}
 .loader-orbit.one{width:62%;height:62%;transform:rotate(-28deg) scaleY(.42);animation:orbitSpin 7s linear infinite;}
@@ -1065,12 +1089,15 @@ footer {text-align:center;color:var(--muted);font-size:11px;padding:18px}
 <div id="preloader" aria-hidden="true">
   <span class="loader-spark s1"></span><span class="loader-spark s2"></span>
   <span class="loader-spark s3"></span><span class="loader-spark s4"></span>
+  <span class="loader-comet c1"></span><span class="loader-comet c2"></span><span class="loader-comet c3"></span>
   <div class="loader-universe">
     <div class="loader-orbit one"></div><div class="loader-orbit two"></div><div class="loader-orbit three"></div>
+    <div class="loader-orbit four"></div><div class="loader-orbit five"></div>
     <div class="loader-core"><div class="loader-ring"><span class="loader-ball">✦</span></div></div>
   </div>
   <div class="loader-title">مَدار | MADAR</div>
   <div class="loader-subtitle">هرکس یک ستاره، همه در یک مدار</div>
+  <div class="loader-caption">A UNIVERSE OF FRIENDS</div>
   <div class="loader-progress-wrap">
     <div class="loader-bar"><div class="loader-bar-fill" id="loaderProgressFill"></div></div>
     <div class="loader-meta"><span>در حال آماده‌سازی مدار...</span><span class="loader-percent" id="loaderPercent">۰٪</span></div>
@@ -2413,6 +2440,8 @@ renderBirthdays();
 
 let loaderProgress = 0;
 let loaderPageReady = false;
+const loaderStartedAt = Date.now();
+const loaderMinDuration = window.matchMedia("(max-width: 700px)").matches ? 5000 : 3800;
 const loaderFill = $("loaderProgressFill");
 const loaderPercent = $("loaderPercent");
 function setLoaderProgress(value) {
@@ -2420,23 +2449,23 @@ function setLoaderProgress(value) {
   if(loaderFill) loaderFill.style.width = loaderProgress + "%";
   if(loaderPercent) loaderPercent.textContent = Math.round(loaderProgress).toLocaleString("fa-IR") + "٪";
 }
-const loaderProgressTimer = setInterval(() => {
-  if(loaderPageReady) {
-    setLoaderProgress(100);
-    clearInterval(loaderProgressTimer);
-    setTimeout(hidePreloader, 520);
-  } else if(loaderProgress < 88) {
-    setLoaderProgress(Math.min(88, loaderProgress + Math.max(1, (88-loaderProgress)*.13)));
-  }
-}, 75);
 function hidePreloader() {
   const preloader = $("preloader");
   if(!preloader || preloader.classList.contains("done")) return;
   preloader.classList.add("done");
 }
-window.addEventListener("load", () => {
-  loaderPageReady = true;
-});
+const loaderProgressTimer = setInterval(() => {
+  const elapsed = Date.now() - loaderStartedAt;
+  if(loaderPageReady && elapsed >= loaderMinDuration) {
+    setLoaderProgress(100);
+    clearInterval(loaderProgressTimer);
+    setTimeout(hidePreloader, 650);
+  } else {
+    const cap = loaderPageReady ? 96 : 90;
+    if(loaderProgress < cap) setLoaderProgress(Math.min(cap, loaderProgress + Math.max(.35, (cap-loaderProgress)*.055)));
+  }
+}, 90);
+window.addEventListener("load", () => { loaderPageReady = true; });
 // Fallback for local files or browsers that delay the load event.
 setTimeout(() => { loaderPageReady = true; }, 2200);
 
